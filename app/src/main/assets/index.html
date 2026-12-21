@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spansk ordforråd</title>
+<meta name="claude:search" content="En flashcard-app for å lære spansk ordforråd fra norsk. Du ser et norsk ord, skriver det på spansk og får det rettet, med uttale og eksempelsetning, og ordene kommer tilbake med økende mellomrom (spaced repetition). Rød og gul design med stort kort, ordliste der du kan legge til egne ord, og en fremgangsside med streak og læringsstatistikk. Ligner Anki eller Duolingo-øving.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#160a0c);--ink:light-dark(#1d1012,#f7eee6);--mut:light-dark(#6b5a5c,#bba9a6);
+--red:#c60b1e;--redd:light-dark(#9e0817,#e2394a);--yel:#ffc400;--card:light-dark(#fff,#251417);
+--line:light-dark(#eadfdb,#3b2427);--soft:light-dark(#fbf4ef,#1e1012);--ok:light-dark(#1f7a3a,#5fd07f);--bad:light-dark(#b00d1d,#ff7b86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1000px;margin:0 auto}
+header{background:var(--red);color:#fff;padding-top:22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
+.sub{margin:6px 0 0;opacity:.92}
+.streak{text-align:right}.streak b{display:block;font-size:44px;line-height:1;color:var(--yel);font-weight:800}
+nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:500;flex:none}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{padding-top:28px;padding-bottom:48px}
+section[hidden]{display:none}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.pri:hover{background:var(--redd);border-color:var(--redd)}
+input,select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);width:100%}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+/* card */
+.study{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;align-items:start}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,40px);box-shadow:0 18px 0 -6px var(--yel),0 24px 40px -20px rgba(80,0,10,.35);min-height:380px;display:flex;flex-direction:column}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;gap:8px;flex-wrap:wrap}
+.prog{height:8px;background:var(--soft);border-radius:8px;margin:12px 0 0;overflow:hidden}.prog i{display:block;height:100%;background:var(--red);border-radius:8px;transition:width .3s}
+.prompt{font-size:clamp(34px,7vw,52px);line-height:1.1;font-weight:800;margin:28px 0 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hint{color:var(--mut);margin:0 0 20px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.acc{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}.acc button{min-width:44px;padding:4px 10px;font-weight:500}
+.ans{border-top:2px dashed var(--line);margin-top:22px;padding-top:18px}
+.verdict{font-weight:700;margin:0}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}.verdict.mid{color:#b77900}
+.answord{font-size:30px;font-weight:700;margin:4px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ex{background:var(--soft);border-radius:14px;padding:12px 14px;margin:12px 0 18px}.ex p{margin:0}.ex .n{color:var(--mut)}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:auto}
+.grades button{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding:8px 4px}
+.grades small{color:var(--mut);font-size:13px}
+.grades button.sug{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.spk{border-radius:50%;width:44px;height:44px;padding:0;display:inline-grid;place-items:center;flex:none}
+.spk svg{width:22px;height:22px}
+.side h3{margin:0 0 8px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:4px 12px;border-radius:20px;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.stat b{font-size:20px}
+.done{text-align:center;margin:auto 0}.done h2{font-size:36px;margin:0 0 8px;line-height:1.1}
+/* list */
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:500}
+td.es{font-weight:700}
+.tag{font-size:13px;padding:2px 8px;border-radius:10px;background:var(--soft);white-space:nowrap}
+.tag.m{background:var(--yel);color:#3a2a00}.tag.l{background:light-dark(#e6f3ea,#173522);color:var(--ok)}
+.add{background:var(--soft);border-radius:20px;padding:20px;margin-top:28px}
+.add h2,.panel h2{margin:0 0 12px;font-size:22px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* progress */
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.big div{border-top:4px solid var(--red);padding-top:8px}.big b{display:block;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800}.big span{color:var(--mut);font-size:14px}
+.big div:first-child{border-color:var(--yel)}
+.panel{margin-bottom:32px}
+.days{display:flex;align-items:flex-end;gap:4px;height:140px;border-bottom:2px solid var(--line)}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.days i{display:block;width:100%;background:var(--red);border-radius:6px 6px 0 0;min-height:2px}
+.days div.t i{background:var(--yel)}
+.days small{font-size:12px;color:var(--mut)}
+.dl{display:flex;gap:4px}.dl span{flex:1;text-align:center;font-size:13px;color:var(--mut)}
+.cat{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:12px;align-items:center;padding:6px 0}
+.bar{height:14px;background:var(--soft);border-radius:8px;overflow:hidden;display:flex}.bar i{background:var(--red)}.bar i.m{background:var(--yel)}
+.cat span:last-child{text-align:right;color:var(--mut);font-size:14px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mut);margin-top:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--red);margin-right:6px;vertical-align:-1px}.key i.m{background:var(--yel)}
+.sync{color:var(--mut);font-size:14px;margin-top:24px}
+@media(max-width:760px){.study{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{grid-template-columns:minmax(0,1fr)}.cat{grid-template-columns:110px minmax(0,1fr) 60px}}
+@media(max-width:600px){table{font-size:14px}.grid2{grid-template-columns:minmax(0,1fr)}.grades button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <div class="top">
+   <div><h1>Spansk ordforråd</h1><p class="sub" id="sub">Norsk → spansk med repetisjon</p></div>
+   <div class="streak"><b id="streak">0</b>dager på rad</div>
+  </div>
+  <nav><a href="#ov" id="t-ov">Øv</a><a href="#ord" id="t-ord">Ordliste</a><a href="#fremgang" id="t-fremgang">Fremgang</a></nav>
+ </div>
+</header>
+<main class="band"><div class="in">
+
+<section id="v-ov">
+ <div class="study">
+  <div class="card" id="card" aria-live="polite"></div>
+  <aside class="side">
+   <h3>I dag</h3>
+   <div class="stat"><span>Å repetere</span><b id="s-due">0</b></div>
+   <div class="stat"><span>Nye ord igjen</span><b id="s-new">0</b></div>
+   <div class="stat"><span>Øvd i dag</span><b id="s-today">0</b></div>
+   <h3 style="margin-top:22px">Nye ord fra</h3>
+   <div class="chips" id="cats"></div>
+   <h3 style="margin-top:22px">Retning</h3>
+   <div class="chips" id="dirs"><button data-d="type">Norsk → spansk (skriv)</button><button data-d="flip">Spansk → norsk (snu kort)</button></div>
+  </aside>
+ </div>
+</section>
+
+<section id="v-ord" hidden>
+ <div class="tools">
+  <div><label for="q">Søk</label><input id="q" type="search" placeholder="Søk på spansk eller norsk"></div>
+  <div><label for="fc">Kategori</label><select id="fc"></select></div>
+ </div>
+ <p class="hint" id="count"></p>
+ <div class="scroll"><table id="list"><thead><tr><th>Spansk</th><th>Norsk</th><th>Kategori</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+ <form class="add" id="addf">
+  <h2>Legg til egne ord</h2>
+  <div class="grid2">
+   <div><label for="a-es">Spansk</label><input id="a-es" required placeholder="la mochila"></div>
+   <div><label for="a-no">Norsk</label><input id="a-no" required placeholder="ryggsekk"></div>
+   <div><label for="a-xe">Eksempel på spansk (valgfritt)</label><input id="a-xe" placeholder="Mi mochila es azul."></div>
+   <div><label for="a-xn">Eksempel på norsk (valgfritt)</label><input id="a-xn" placeholder="Ryggsekken min er blå."></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="pri" type="submit">Legg til</button><span class="hint" id="addmsg" style="margin:10px 0 0"></span></div>
+ </form>
+</section>
+
+<section id="v-fremgang" hidden>
+ <div class="big" id="big"></div>
+ <div class="panel"><h2>Siste 14 dager</h2><div class="days" id="days"></div><div class="dl" id="dl"></div></div>
+ <div class="panel"><h2>Per kategori</h2><div id="catp"></div><div class="key"><span><i></i>Lært</span><span><i class="m"></i>Mestret (3+ uker)</span></div></div>
+ <div class="panel add">
+  <h2>Innstillinger</h2>
+  <div class="grid2">
+   <div><label for="npd">Nye ord per dag</label><select id="npd"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select></div>
+   <div><label for="auto">Uttale</label><select id="auto"><option value="1">Spill av automatisk når svaret vises</option><option value="0">Bare når jeg trykker</option></select></div>
+  </div>
+  <div class="row" style="margin-top:16px"><button id="reset" type="button">Nullstill fremgang</button></div>
+ </div>
+</section>
+
+<p class="sync" id="sync">Fremgangen lagres på denne enheten.</p>
+</div></main>
+
+<script>
+{
+const RAW={
+"Grunnleggende":`hola|hei|¡Hola! ¿Qué tal?|Hei! Hvordan går det?
+adiós|ha det|Adiós, hasta mañana.|Ha det, vi ses i morgen.
+gracias|takk|Muchas gracias por todo.|Tusen takk for alt.
+por favor|vær så snill|Un café, por favor.|En kaffe, takk.
+sí|ja|Sí, claro.|Ja, selvfølgelig.
+no|nei / ikke|No, gracias.|Nei takk.
+perdón|unnskyld|Perdón, ¿dónde está el baño?|Unnskyld, hvor er toalettet?
+de nada|bare hyggelig|—Gracias. —De nada.|– Takk. – Bare hyggelig.
+buenos días|god morgen|Buenos días, señora.|God morgen, frue.
+buenas noches|god kveld / god natt|Buenas noches, hasta mañana.|God natt, vi ses i morgen.
+hasta luego|vi ses|Hasta luego, Ana.|Vi ses, Ana.
+lo siento|beklager|Lo siento, no entiendo.|Beklager, jeg forstår ikke.
+qué|hva|¿Qué es esto?|Hva er dette?
+dónde|hvor|¿Dónde vives?|Hvor bor du?
+cuándo|når|¿Cuándo llega el tren?|Når kommer toget?
+cómo|hvordan|¿Cómo estás?|Hvordan har du det?
+por qué|hvorfor|¿Por qué estudias español?|Hvorfor studerer du spansk?
+quién|hvem|¿Quién es él?|Hvem er han?
+cuánto|hvor mye|¿Cuánto cuesta?|Hvor mye koster det?
+también|også|Yo también hablo inglés.|Jeg snakker også engelsk.
+muy|veldig|Es muy bonito.|Det er veldig fint.`,
+"Personer":`el hombre|mann|El hombre lee el periódico.|Mannen leser avisen.
+la mujer|kvinne|La mujer trabaja en un hospital.|Kvinnen jobber på et sykehus.
+el niño|gutt / barn|El niño juega en el parque.|Gutten leker i parken.
+la niña|jente|La niña tiene cinco años.|Jenta er fem år.
+el amigo|venn|Mi amigo vive en Madrid.|Vennen min bor i Madrid.
+la familia|familie|Mi familia es grande.|Familien min er stor.
+la madre|mor|Mi madre se llama Elena.|Moren min heter Elena.
+el padre|far|Mi padre es profesor.|Faren min er lærer.
+el hermano|bror|Tengo un hermano mayor.|Jeg har en storebror.
+la hermana|søster|Mi hermana es muy simpática.|Søsteren min er veldig hyggelig.
+el hijo|sønn|Su hijo estudia en Sevilla.|Sønnen hennes studerer i Sevilla.
+la hija|datter|Tienen una hija pequeña.|De har en liten datter.
+los padres|foreldre|Mis padres viven en el norte.|Foreldrene mine bor i nord.
+la gente|folk|Hay mucha gente aquí.|Det er mye folk her.
+el nombre|navn|¿Cuál es tu nombre?|Hva er navnet ditt?`,
+"Mat og drikke":`el agua|vann|Un vaso de agua, por favor.|Et glass vann, takk.
+el café|kaffe|Tomo café con leche.|Jeg drikker kaffe med melk.
+la leche|melk|No tomo leche.|Jeg drikker ikke melk.
+el pan|brød|Compro pan todos los días.|Jeg kjøper brød hver dag.
+el queso|ost|Me gusta el queso.|Jeg liker ost.
+la carne|kjøtt|No como carne.|Jeg spiser ikke kjøtt.
+el pescado|fisk (mat)|El pescado está muy fresco.|Fisken er veldig fersk.
+la fruta|frukt|La fruta es buena para la salud.|Frukt er bra for helsen.
+la manzana|eple|Quiero una manzana.|Jeg vil ha et eple.
+el huevo|egg|Desayuno dos huevos.|Jeg spiser to egg til frokost.
+el vino|vin|Una copa de vino tinto.|Et glass rødvin.
+la cerveza|øl|Dos cervezas, por favor.|To øl, takk.
+el desayuno|frokost|El desayuno está listo.|Frokosten er klar.
+la comida|mat / lunsj|La comida española es deliciosa.|Spansk mat er deilig.
+la cena|middag (om kvelden)|La cena es a las nueve.|Middagen er klokka ni.
+el arroz|ris|La paella lleva arroz.|Paella lages med ris.
+la cuenta|regning|La cuenta, por favor.|Regningen, takk.
+el restaurante|restaurant|Vamos a un restaurante.|Vi går på restaurant.`,
+"Hjemme":`la casa|hus / hjem|Mi casa es pequeña.|Huset mitt er lite.
+el piso|leilighet|Vivo en un piso en el centro.|Jeg bor i en leilighet i sentrum.
+la habitación|rom|La habitación tiene una ventana.|Rommet har et vindu.
+la cocina|kjøkken|Estoy en la cocina.|Jeg er på kjøkkenet.
+la puerta|dør|Cierra la puerta, por favor.|Lukk døra, er du snill.
+la ventana|vindu|Abre la ventana.|Åpne vinduet.
+la mesa|bord|Las llaves están en la mesa.|Nøklene ligger på bordet.
+la silla|stol|Esta silla es cómoda.|Denne stolen er god å sitte i.
+la cama|seng|Me voy a la cama.|Jeg legger meg.
+el libro|bok|Estoy leyendo un libro.|Jeg leser en bok.
+el teléfono|telefon|¿Tienes mi número de teléfono?|Har du telefonnummeret mitt?
+la llave|nøkkel|No encuentro la llave.|Jeg finner ikke nøkkelen.
+el coche|bil|Mi coche es rojo.|Bilen min er rød.
+el dinero|penger|No tengo dinero.|Jeg har ikke penger.
+la ropa|klær|Necesito ropa nueva.|Jeg trenger nye klær.`,
+"Tid":`el día|dag|Es un día bonito.|Det er en fin dag.
+la semana|uke|Trabajo cinco días a la semana.|Jeg jobber fem dager i uka.
+el mes|måned|El mes que viene voy a España.|Neste måned skal jeg til Spania.
+el año|år|Este año aprendo español.|I år lærer jeg spansk.
+hoy|i dag|Hoy hace calor.|I dag er det varmt.
+mañana|i morgen|Mañana trabajo.|I morgen jobber jeg.
+ayer|i går|Ayer fui al cine.|I går gikk jeg på kino.
+ahora|nå|Ahora no puedo.|Jeg kan ikke nå.
+siempre|alltid|Siempre llego tarde.|Jeg kommer alltid for sent.
+nunca|aldri|Nunca bebo café.|Jeg drikker aldri kaffe.
+la hora|time / klokkeslett|¿Qué hora es?|Hva er klokka?
+la tarde|ettermiddag|Nos vemos por la tarde.|Vi ses i ettermiddag.
+la noche|natt|Trabajo de noche.|Jeg jobber om natta.
+el lunes|mandag|El lunes empiezo.|På mandag begynner jeg.
+el fin de semana|helg|¿Qué haces el fin de semana?|Hva gjør du i helga?
+tarde|sent|Ya es tarde.|Det er allerede sent.
+pronto|snart|Hasta pronto.|Vi ses snart.`,
+"Verb":`ser|å være (varig)|Soy noruego.|Jeg er norsk.
+estar|å være (tilstand, sted)|Estoy cansado.|Jeg er trøtt.
+tener|å ha|Tengo dos hijos.|Jeg har to barn.
+hacer|å gjøre / lage|¿Qué haces?|Hva gjør du?
+ir|å gå / dra|Voy al trabajo.|Jeg drar på jobb.
+poder|å kunne|¿Puedo pasar?|Kan jeg komme inn?
+querer|å ville|Quiero aprender español.|Jeg vil lære spansk.
+decir|å si|¿Qué dices?|Hva sier du?
+saber|å vite|No lo sé.|Jeg vet ikke.
+ver|å se|¿Ves el mar?|Ser du havet?
+dar|å gi|Te doy mi número.|Jeg gir deg nummeret mitt.
+venir|å komme|¿Vienes a la fiesta?|Kommer du på festen?
+hablar|å snakke|Hablo un poco de español.|Jeg snakker litt spansk.
+comer|å spise|Comemos a las dos.|Vi spiser klokka to.
+beber|å drikke|Bebo mucha agua.|Jeg drikker mye vann.
+vivir|å bo / leve|Vivo en Oslo.|Jeg bor i Oslo.
+trabajar|å jobbe|Trabajo en una oficina.|Jeg jobber på et kontor.
+estudiar|å studere|Estudio español cada día.|Jeg studerer spansk hver dag.
+gustar|å like|Me gusta la música.|Jeg liker musikk.
+necesitar|å trenge|Necesito ayuda.|Jeg trenger hjelp.
+comprar|å kjøpe|Quiero comprar un billete.|Jeg vil kjøpe en billett.
+entender|å forstå|No entiendo la pregunta.|Jeg forstår ikke spørsmålet.
+llamar|å ringe|Te llamo mañana.|Jeg ringer deg i morgen.
+esperar|å vente / håpe|Te espero aquí.|Jeg venter på deg her.
+buscar|å lete etter|Busco la estación.|Jeg leter etter stasjonen.
+leer|å lese|Leo antes de dormir.|Jeg leser før jeg sovner.
+escribir|å skrive|Escribo un correo.|Jeg skriver en e-post.
+dormir|å sove|Duermo ocho horas.|Jeg sover åtte timer.
+salir|å gå ut / dra|Salimos a las ocho.|Vi drar klokka åtte.
+volver|å komme tilbake|Vuelvo enseguida.|Jeg er straks tilbake.
+pensar|å tenke|Pienso en ti.|Jeg tenker på deg.
+conocer|å kjenne|¿Conoces a María?|Kjenner du María?
+pagar|å betale|¿Puedo pagar con tarjeta?|Kan jeg betale med kort?`,
+"Adjektiv":`bueno|god / bra|La comida es buena.|Maten er god.
+malo|dårlig|Es una mala idea.|Det er en dårlig idé.
+grande|stor|Madrid es una ciudad grande.|Madrid er en stor by.
+pequeño|liten|Tengo un perro pequeño.|Jeg har en liten hund.
+nuevo|ny|Tengo un móvil nuevo.|Jeg har en ny mobil.
+viejo|gammel|Es un edificio muy viejo.|Det er en veldig gammel bygning.
+joven|ung|Mi hermano es joven.|Broren min er ung.
+bonito|fin / pen|¡Qué bonito!|Så fint!
+caro|dyr|Este hotel es caro.|Dette hotellet er dyrt.
+barato|billig|El mercado es barato.|Markedet er billig.
+fácil|lett / enkel|El español es fácil.|Spansk er lett.
+difícil|vanskelig|Esta palabra es difícil.|Dette ordet er vanskelig.
+caliente|varm|El café está caliente.|Kaffen er varm.
+frío|kald|El agua está fría.|Vannet er kaldt.
+contento|glad / fornøyd|Estoy muy contento.|Jeg er veldig glad.
+cansado|trøtt / sliten|¿Estás cansado?|Er du trøtt?
+mucho|mye / mange|Tengo mucho trabajo.|Jeg har mye å gjøre.
+poco|lite / litt|Tengo poco tiempo.|Jeg har lite tid.
+importante|viktig|Es muy importante.|Det er veldig viktig.
+abierto|åpen|La tienda está abierta.|Butikken er åpen.
+cerrado|stengt|El museo está cerrado los lunes.|Museet er stengt på mandager.`,
+"By og reise":`la ciudad|by|Barcelona es mi ciudad favorita.|Barcelona er favorittbyen min.
+la calle|gate|Vivo en esta calle.|Jeg bor i denne gata.
+la playa|strand|Vamos a la playa.|Vi går til stranda.
+el mar|hav|Me encanta el mar.|Jeg elsker havet.
+el tren|tog|El tren sale a las diez.|Toget går klokka ti.
+el avión|fly|El avión llega tarde.|Flyet er forsinket.
+el aeropuerto|flyplass|Voy al aeropuerto en taxi.|Jeg tar taxi til flyplassen.
+la estación|stasjon|¿Dónde está la estación?|Hvor er stasjonen?
+el billete|billett|Un billete de ida y vuelta.|En tur-retur-billett.
+el hotel|hotell|El hotel está en el centro.|Hotellet ligger i sentrum.
+la tienda|butikk|La tienda abre a las nueve.|Butikken åpner klokka ni.
+el trabajo|jobb|Me gusta mi trabajo.|Jeg liker jobben min.
+la izquierda|venstre|Gira a la izquierda.|Ta til venstre.
+la derecha|høyre|El banco está a la derecha.|Banken ligger til høyre.
+cerca|nær|El hotel está cerca.|Hotellet ligger i nærheten.
+lejos|langt unna|¿Está lejos?|Er det langt unna?
+aquí|her|Estoy aquí.|Jeg er her.
+el país|land|España es un país bonito.|Spania er et fint land.
+el tiempo|vær / tid|¿Qué tiempo hace?|Hvordan er været?`,
+"Tall":`uno|én|Solo tengo un hermano.|Jeg har bare én bror.
+dos|to|Tengo dos gatos.|Jeg har to katter.
+tres|tre|Son las tres.|Klokka er tre.
+cuatro|fire|Somos cuatro.|Vi er fire.
+cinco|fem|Cinco minutos, por favor.|Fem minutter, takk.
+seis|seks|Empiezo a las seis.|Jeg begynner klokka seks.
+siete|sju|La semana tiene siete días.|Uka har sju dager.
+ocho|åtte|Duermo ocho horas.|Jeg sover åtte timer.
+nueve|ni|Abre a las nueve.|Det åpner klokka ni.
+diez|ti|Cuesta diez euros.|Det koster ti euro.
+veinte|tjue|Tengo veinte años.|Jeg er tjue år.
+cien|hundre|Cien por cien.|Hundre prosent.
+mil|tusen|Mil gracias.|Tusen takk.`,
+"Farger":`rojo|rød|Mi coche es rojo.|Bilen min er rød.
+azul|blå|El cielo es azul.|Himmelen er blå.
+verde|grønn|Me gustan los ojos verdes.|Jeg liker grønne øyne.
+amarillo|gul|El sol es amarillo.|Sola er gul.
+negro|svart|Llevo un abrigo negro.|Jeg har på meg en svart frakk.
+blanco|hvit|La casa es blanca.|Huset er hvitt.
+gris|grå|Hoy el cielo está gris.|I dag er himmelen grå.
+marrón|brun|Tengo un perro marrón.|Jeg har en brun hund.`};
+const WORDS=[];
+for(const [c,txt] of Object.entries(RAW))for(const ln of txt.split('\n')){const [es,no,xe,xn]=ln.split('|');WORDS.push({id:es,es,no,xe,xn,c})}
+const CATS=Object.keys(RAW);
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const shift=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
+const today=()=>ds(new Date());
+const addDays=n=>ds(shift(n));
+const KEY='spansk-ordforrad-v1';
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+let S,C;
+function fresh(){return {cards:[],custom:[],log:[],set:{npd:10,dir:'type',auto:1,cats:[]},t:0}}
+function load(o){const f=fresh();S={...f,...o,set:{...f.set,...(o&&o.set||{})}};C=new Map(S.cards.map(c=>[c.w,c]))}
+try{load(JSON.parse(localStorage.getItem(KEY))||{})}catch(e){load({})}
+
+const words=()=>WORDS.concat(S.custom.map(w=>({...w,c:'Mine ord'})));
+const logFor=d=>S.log.find(l=>l.d===d);
+function logToday(){let l=logFor(today());if(!l){l={d:today(),n:0,nw:0};S.log.push(l);if(S.log.length>400)S.log.shift()}return l}
+
+/* saving: local always, Claude db when available */
+let db=null,ref=null,ready=false,writing=false,pending=false;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(ready)push()}
+async function push(){if(writing){pending=true;return}writing=true;try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){$('#sync').textContent='Kunne ikke lagre til Claude akkurat nå – fremgangen ligger i denne nettleseren.'}writing=false;if(pending){pending=false;push()}}
+
+/* scheduling (SM-2-light) */
+function next(c,g){let {r,i,e,l}=c;
+ if(g===1)return {r:0,i:0,e:Math.max(1.3,+(e-.2).toFixed(2)),l:r>0?l+1:l,d:today()};
+ if(r===0)i=g===4?4:1;
+ else if(r===1)i=g===2?2:g===3?3:5;
+ else i=g===2?Math.max(i+1,Math.round(i*1.2)):g===3?Math.round(i*e):Math.round(i*e*1.3);
+ e=g===2?Math.max(1.3,e-.15):g===4?Math.min(3,e+.15):e;
+ return {r:r+1,i,e:+e.toFixed(2),l,d:addDays(i)}}
+const blank=id=>({w:id,r:0,i:0,e:2.5,d:today(),l:0});
+const ivl=n=>n===0?'nå':n===1?'1 dag':n<30?n+' dager':n<365?Math.round(n/30)+' mnd':Math.round(n/365)+' år';
+
+/* tts */
+let tts=null;
+async function speak(t){if(!t)return;try{if(window.AndroidTTS){window.AndroidTTS.speak(t);return}if(tts){await tts.speak(t,{language:'es'});return}}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const canSpeak=()=>!!window.AndroidTTS||!!tts||'speechSynthesis' in window;
+
+/* session */
+let Q=[],sess={n:0,ok:0,total:0},st='ask',res=null;
+function build(){
+ const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
+ const due=S.cards.filter(c=>c.d<=t&&ids.has(c.w)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(c=>c.w);
+ const left=Math.max(0,S.set.npd-((logFor(t)||{}).nw||0));
+ const pool=ws.filter(w=>!C.has(w.id)&&(!S.set.cats.length||S.set.cats.includes(w.c))).slice(0,left).map(w=>w.id);
+ const mix=[];let a=0,b=0;while(a<due.length||b<pool.length){if(a<due.length)mix.push(due[a++]);if(a<due.length)mix.push(due[a++]);if(b<pool.length)mix.push(pool[b++])}
+ Q=mix;sess={n:0,ok:0,total:Q.length};st='ask';res=null}
+const W=id=>words().find(w=>w.id===id);
+
+const norm=s=>s.toLowerCase().replace(/[¿?¡!.,;:—–-]/g,' ').replace(/\s+/g,' ').trim();
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const art=s=>s.replace(/^(el|la|los|las|un|una) /,'');
+function judge(a,w){const x=norm(a);if(!x)return {k:0,m:'Riktig svar:'};
+ let best=0;for(const alt of w.es.split('/')){const y=norm(alt);
+  if(x===y)return {k:2,m:'Riktig!'};
+  if(x===art(y)&&x!==y)best=Math.max(best,2.5);
+  else if(plain(art(x))===plain(art(y)))best=Math.max(best,1)}
+ if(best===2.5)return {k:2,m:'Riktig! Husk artikkelen:'};
+ if(best===1)return {k:1,m:'Nesten – sjekk aksentene:'};
+ return {k:0,m:'Ikke helt. Riktig svar:'}}
+
+function stats(){const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
+ const due=S.cards.filter(c=>c.d<=t&&ids.has(c.w)).length;
+ const l=logFor(t)||{n:0,nw:0};
+ $('#s-due').textContent=due;$('#s-new').textContent=Math.max(0,S.set.npd-l.nw);$('#s-today').textContent=l.n;
+ $('#streak').textContent=streak();
+ $('#sub').textContent=due?`${due} ord å repetere i dag`:'Norsk → spansk med repetisjon'}
+function streak(){let n=0,i=0;const has=d=>(logFor(d)||{}).n>0;if(!has(addDays(0)))i=-1;while(has(addDays(i))){n++;i--}return n}
+
+function showCard(){const el=$('#card');stats();
+ if(!Q.length){const l=logFor(today())||{n:0};
+  el.innerHTML=`<div class="done"><h2>${sess.n?'Ferdig for i dag!':'Ingen ord akkurat nå'}</h2>
+  <p class="hint">${sess.n?`Du øvde på ${sess.n} kort, ${sess.ok} uten å trykke «Igjen». `:''}${l.n?'Kom tilbake i morgen for nye repetisjoner.':'Velg flere kategorier eller legg til egne ord.'}</p>
+  <div class="row" style="justify-content:center"><button class="pri" id="more">Lær 5 nye ord til</button></div></div>`;
+  $('#more').onclick=()=>{S.set.npd+=5;save();build();showCard()};return}
+ const w=W(Q[0]);if(!w){Q.shift();return showCard()}
+ const c=C.get(w.id),isNew=!c,type=S.set.dir==='type';
+ const pct=sess.total?Math.round(100*Math.min(sess.n,sess.total)/Math.max(sess.total,sess.n+Q.length)):0;
+ let h=`<div class="meta"><span>${esc(w.c)}${isNew?' · nytt ord':c.r===0?' · øver':''}</span><span>${Q.length} igjen</span></div><div class="prog"><i style="width:${pct}%"></i></div>`;
+ if(type){
+  h+=`<div class="prompt">${esc(w.no)}</div><p class="hint">Skriv det på spansk${/^(el|la|los|las) /.test(w.es)?' – med artikkel':''}</p>
+  <input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es" placeholder="Ditt svar" ${st==='show'?'readonly':''}>
+  <div class="acc">${['á','é','í','ó','ú','ñ','ü'].map(a=>`<button type="button" data-a="${a}" ${st==='show'?'disabled':''}>${a}</button>`).join('')}</div>`;
+  if(st==='ask')h+=`<div class="row"><button class="pri" id="chk">Sjekk</button><button id="idk">Vet ikke</button></div>`;
+ }else{
+  h+=`<div class="prompt">${esc(w.es)}${canSpeak()?`<button class="spk" id="sp1" aria-label="Hør ordet">${SPK}</button>`:''}</div><p class="hint">Hva betyr det på norsk?</p>`;
+  if(st==='ask')h+=`<div class="row"><button class="pri" id="flip">Vis svar</button></div>`;
+ }
+ if(st==='show'){
+  const sug=type?[1,2,3][res.k]:3;
+  h+=`<div class="ans">${type?`<p class="verdict ${['bad','mid','ok'][res.k]}">${esc(res.m)}</p>`:''}
+  <div class="answord">${esc(type?w.es:w.no)}${type&&canSpeak()?`<button class="spk" id="sp2" aria-label="Hør ordet">${SPK}</button>`:''}</div>
+  ${w.xe?`<div class="ex"><p lang="es">${esc(w.xe)} ${canSpeak()?`<button class="spk" id="sp3" aria-label="Hør setningen" style="width:36px;height:36px;min-height:36px;vertical-align:middle">${SPK}</button>`:''}</p><p class="n">${esc(w.xn||'')}</p></div>`:''}</div>
+  <div class="grades">${[[1,'Igjen'],[2,'Vanskelig'],[3,'Bra'],[4,'Lett']].map(([g,t])=>`<button data-g="${g}" class="${g===sug?'sug':''}">${t}<small>${g} · ${ivl(next(c||blank(w.id),g).i)}</small></button>`).join('')}</div>`}
+ el.innerHTML=h;
+ const inp=$('#inp');
+ if(inp){if(st==='show')inp.value=res.a;else{inp.value=draft;inp.focus()}
+  inp.oninput=()=>{draft=inp.value};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}}
+ el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const s=inp.selectionStart??inp.value.length,e=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.a+inp.value.slice(e);draft=inp.value;inp.focus();inp.setSelectionRange(s+1,s+1)});
+ $('#chk')&&($('#chk').onclick=check);
+ $('#idk')&&($('#idk').onclick=()=>{draft='';check()});
+ $('#flip')&&($('#flip').onclick=()=>{st='show';res={k:2};showCard()});
+ for(const [id,t] of [['sp1',w.es],['sp2',w.es],['sp3',w.xe]])$('#'+id)&&($('#'+id).onclick=()=>speak(t));
+ el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+ if(st==='show'){el.querySelector('.sug')?.focus();if(S.set.auto&&!spoken){spoken=true;speak(w.es)}}
+ if(!type&&st==='ask')$('#flip').focus()}
+let draft='',spoken=false;
+function check(){const w=W(Q[0]);res={...judge(draft,w),a:draft};st='show';spoken=false;showCard()}
+function grade(g){const id=Q[0];let c=C.get(id);const L=logToday();
+ if(!c){c=blank(id);C.set(id,c);S.cards.push(c);L.nw++}
+ L.n++;Object.assign(c,next(c,g));
+ Q.shift();if(g===1)Q.splice(Math.min(3,Q.length),0,id);
+ sess.n++;if(g>1)sess.ok++;
+ st='ask';res=null;draft='';save();showCard()}
+addEventListener('keydown',e=>{if(view!=='ov'||st!=='show'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!e.target.readOnly)return;if(/^[1-4]$/.test(e.key)){e.preventDefault();grade(+e.key)}});
+
+function chips(){
+ $('#cats').innerHTML=[['','Alle']].concat(CATS.map(c=>[c,c]),S.custom.length?[['Mine ord','Mine ord']]:[]).map(([v,t])=>`<button data-c="${esc(v)}" class="${(v?S.set.cats.includes(v):!S.set.cats.length)?'on':''}" aria-pressed="${(v?S.set.cats.includes(v):!S.set.cats.length)}">${esc(t)}</button>`).join('');
+ $('#cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.c;if(!v)S.set.cats=[];else S.set.cats=S.set.cats.includes(v)?S.set.cats.filter(x=>x!==v):S.set.cats.concat(v);save();chips();build();showCard()});
+ $('#dirs').querySelectorAll('button').forEach(b=>{b.className=b.dataset.d===S.set.dir?'on':'';b.onclick=()=>{S.set.dir=b.dataset.d;save();chips();st='ask';draft='';showCard()}})}
+
+/* word list */
+function status(id){const c=C.get(id);if(!c)return ['Ny',''];if(c.r===0)return ['Øver',''];if(c.i>=21)return ['Mestret','m'];
+ const d=new Date(c.d+'T00:00');return ['Neste '+d.toLocaleDateString('no',{day:'numeric',month:'short'}),'l']}
+function list(){const q=norm($('#q').value),f=$('#fc').value;
+ const ws=words().filter(w=>(!f||w.c===f)&&(!q||plain(norm(w.es)).includes(plain(q))||norm(w.no).includes(q)));
+ $('#count').textContent=`${ws.length} ord`;
+ $('#list tbody').innerHTML=ws.map(w=>{const [s,k]=status(w.id);return `<tr><td class="es" lang="es">${esc(w.es)}</td><td>${esc(w.no)}</td><td>${esc(w.c)}</td><td><span class="tag ${k}">${esc(s)}</span></td><td>${w.c==='Mine ord'?`<button data-del="${esc(w.id)}" aria-label="Slett ${esc(w.es)}">Slett</button>`:''}</td></tr>`}).join('');
+ $('#list').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;S.custom=S.custom.filter(w=>w.id!==id);S.cards=S.cards.filter(c=>c.w!==id);C.delete(id);Q=Q.filter(x=>x!==id);save();list();chips()})}
+function fillCats(){$('#fc').innerHTML='<option value="">Alle kategorier</option>'+CATS.concat(S.custom.length?['Mine ord']:[]).map(c=>`<option>${esc(c)}</option>`).join('')}
+$('#q').oninput=list;$('#fc').onchange=list;
+$('#addf').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim();const es=g('#a-es'),no=g('#a-no');if(!es||!no)return;
+ if(words().some(w=>norm(w.es)===norm(es))){$('#addmsg').textContent=`«${es}» finnes allerede.`;return}
+ const w={id:'c'+Date.now(),es,no,xe:g('#a-xe'),xn:g('#a-xn')};S.custom.push(w);save();
+ ['#a-es','#a-no','#a-xe','#a-xn'].forEach(i=>$(i).value='');$('#addmsg').textContent=`La til «${es}». Det kommer med blant nye ord.`;
+ fillCats();list();chips();if(!Q.length){build();showCard()}};
+addEventListener('claude:export',e=>e.detail.setRows('#list',words().map(w=>({Spansk:w.es,Norsk:w.no,Kategori:w.c,Status:status(w.id)[0],Eksempel:w.xe||'',Oversettelse:w.xn||''}))));
+
+/* progress */
+function prog(){const ws=words(),ids=new Set(ws.map(w=>w.id)),cs=S.cards.filter(c=>ids.has(c.w));
+ const learned=cs.filter(c=>c.r>0).length,mast=cs.filter(c=>c.i>=21).length,tot=S.log.reduce((a,l)=>a+l.n,0);
+ $('#big').innerHTML=[[streak(),'dager på rad'],[learned,`lærte ord av ${ws.length}`],[mast,'mestret'],[tot,'repetisjoner totalt']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ const days=[...Array(14)].map((_,i)=>{const d=shift(i-13);return {d,n:(logFor(ds(d))||{}).n||0}}),mx=Math.max(10,...days.map(x=>x.n));
+ $('#days').innerHTML=days.map((x,i)=>`<div class="${i===13?'t':''}" title="${x.n} kort"><small>${x.n||''}</small><i style="height:${Math.round(100*x.n/mx)}%"></i></div>`).join('');
+ $('#dl').innerHTML=days.map((x,i)=>`<span>${i===13?'i dag':i%2?'':x.d.toLocaleDateString('no',{weekday:'short'}).slice(0,2)}</span>`).join('');
+ const cats=CATS.concat(S.custom.length?['Mine ord']:[]);
+ $('#catp').innerHTML=cats.map(c=>{const cw=ws.filter(w=>w.c===c),n=cw.length,l=cw.filter(w=>(C.get(w.id)||{}).r>0).length,m=cw.filter(w=>(C.get(w.id)||{}).i>=21).length;
+  return `<div class="cat"><span>${esc(c)}</span><div class="bar"><i class="m" style="width:${100*m/n}%"></i><i style="width:${100*(l-m)/n}%"></i></div><span>${l}/${n}</span></div>`}).join('');
+ $('#npd').value=String(S.set.npd);if(!$('#npd').value){$('#npd').insertAdjacentHTML('beforeend',`<option>${S.set.npd}</option>`);$('#npd').value=String(S.set.npd)}
+ $('#auto').value=S.set.auto?'1':'0'}
+$('#npd').onchange=()=>{S.set.npd=+$('#npd').value;save();build();stats()};
+$('#auto').onchange=()=>{S.set.auto=$('#auto').value==='1'?1:0;save()};
+let armed=false;
+$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Er du sikker? Trykk igjen for å slette all fremgang';setTimeout(()=>{armed=false;$('#reset').textContent='Nullstill fremgang'},5000);return}
+ armed=false;const custom=S.custom;load({...fresh(),custom});save();$('#reset').textContent='Nullstill fremgang';build();prog();chips()};
+
+/* views */
+let view='ov';
+function route(){const v=(location.hash||'#ov').slice(1);view=['ov','ord','fremgang'].includes(v)?v:'ov';
+ for(const k of ['ov','ord','fremgang']){$('#v-'+k).hidden=k!==view;$('#t-'+k).classList.toggle('on',k===view)}
+ if(view==='ov')showCard();if(view==='ord'){fillCats();list()}if(view==='fremgang')prog()}
+addEventListener('hashchange',route);
+
+function start(d){if(d&&d.draft)draft=d.draft;build();chips();route()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({draft}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+
+/* connect to Claude storage + voice */
+(async()=>{
+ try{const t=await window.claude?.use?.('tts');if(t){tts=t;if(view==='ov')showCard()}}catch(e){}
+})();
+(async()=>{
+ try{
+  const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+  if(!d||!u)return;db=d;const id=await u.id();if(!id)return;
+  ref=db.doc(`data/users/${id}/progress`);
+  const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
+  if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));
+   if((r.t||0)>=(S.t||0)){load(r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ready=true;build();chips();route()}
+   else{ready=true;push()}}
+  else if(snap.metadata&&snap.metadata.fromCache)return;
+  else{ready=true;if(S.t)push()}
+  $('#sync').textContent='Fremgangen din lagres privat i Claude, så den følger deg mellom enheter.';
+ }catch(e){}
+})();
+}
+</script>
+</body>
+</html>

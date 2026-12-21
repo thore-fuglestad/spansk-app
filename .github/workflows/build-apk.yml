@@ -1,0 +1,52 @@
+name: Bygg APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Hent signeringsnøkkel
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Mangler secret KEYSTORE_B64"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/spansk.p12"
+          echo "KS_FILE=$RUNNER_TEMP/spansk.p12" >> "$GITHUB_ENV"
+
+      - name: Bygg
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Gi APK-en et navn
+        run: cp app/build/outputs/apk/release/app-release.apk spansk-app.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spansk-app
+          path: spansk-app.apk
+
+      - name: Lag release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Spansk 1.${{ github.run_number }}
+          files: spansk-app.apk
