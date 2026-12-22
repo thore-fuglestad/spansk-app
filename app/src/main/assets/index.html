@@ -444,10 +444,11 @@ const hardScore=c=>(c.f||0)+(c.l||0)*.5+Math.max(0,2.5-c.e)*2;
 function hardIds(){const ids=new Set(words().map(w=>w.id));return S.cards.filter(c=>ids.has(c.w)&&c.r+c.i+(c.f||0)>0&&hardScore(c)>=1).sort((a,b)=>hardScore(b)-hardScore(a)).slice(0,20).map(c=>c.w)}
 function buildPractice(kind='today'){const q=kind==='hard'?hardIds():todayIds();for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
  Q=q;prac=kind;sess={n:0,ok:0,total:Q.length};st='ask';res=null;draft=''}
+const newLimit=()=>S.set.npd+(S.extra&&S.extra.d===today()?S.extra.n:0);
 function build(){prac=false;
  const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
  const due=S.cards.filter(c=>c.d<=t&&ids.has(c.w)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(c=>c.w);
- const left=Math.max(0,S.set.npd-((logFor(t)||{}).nw||0));
+ const left=Math.max(0,newLimit()-((logFor(t)||{}).nw||0));
  const pool=ws.filter(w=>!C.has(w.id)&&(!S.set.cats.length||S.set.cats.includes(w.c))).slice(0,left).map(w=>w.id);
  const mix=[];let a=0,b=0;while(a<due.length||b<pool.length){if(a<due.length)mix.push(due[a++]);if(a<due.length)mix.push(due[a++]);if(b<pool.length)mix.push(pool[b++])}
  Q=mix;sess={n:0,ok:0,total:Q.length};st='ask';res=null}
@@ -468,7 +469,7 @@ function judge(a,w){const x=norm(a);if(!x)return {k:0,m:'Riktig svar:'};
 function stats(){const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
  const due=S.cards.filter(c=>c.d<=t&&ids.has(c.w)).length;
  const l=logFor(t)||{n:0,nw:0};
- $('#s-due').textContent=due;$('#s-new').textContent=Math.max(0,S.set.npd-l.nw);$('#s-today').textContent=l.n;
+ $('#s-due').textContent=due;$('#s-new').textContent=Math.max(0,newLimit()-l.nw);$('#s-today').textContent=l.n;
  $('#streak').textContent=streak();
  $('#sub').textContent=due?`${due} ord å repetere i dag`:'Norsk → spansk med repetisjon';
  const n=todayIds().length,rb=$('#rep');rb.hidden=!n||!!prac;rb.textContent=`Repeter dagens ord (${n})`;
@@ -487,7 +488,7 @@ function showCard(){const el=$('#card');stats();
   <div class="row" style="justify-content:center">${n?`<button class="pri" id="rep2">Repeter dagens ord (${n})</button>`:''}${hn?`<button id="hard2">Vanskelige ord (${hn})</button>`:''}<button class="${n?'':'pri'}" id="more">Lær 5 nye ord til</button></div></div>`;
   $('#rep2')&&($('#rep2').onclick=()=>{buildPractice('today');showCard()});
   $('#hard2')&&($('#hard2').onclick=()=>{buildPractice('hard');showCard()});
-  $('#more').onclick=()=>{S.set.npd+=5;save();build();showCard()};return}
+  $('#more').onclick=()=>{const x=S.extra&&S.extra.d===today()?S.extra.n:0;S.extra={d:today(),n:x+5};save();build();showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})};return}
  const w=W(Q[0]);if(!w){Q.shift();return showCard()}
  const c=C.get(w.id),isNew=!c,type=S.set.dir==='type';
  const pct=sess.total?Math.round(100*Math.min(sess.n,sess.total)/Math.max(sess.total,sess.n+Q.length)):0;
