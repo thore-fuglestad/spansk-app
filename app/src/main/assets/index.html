@@ -71,7 +71,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 th{font-size:14px;color:var(--mut);font-weight:500}
 td.es{font-weight:700}
 .tag{font-size:13px;padding:2px 8px;border-radius:10px;background:var(--soft);white-space:nowrap}
-.tag.m{background:var(--yel);color:#3a2a00}.tag.l{background:light-dark(#e6f3ea,#173522);color:var(--ok)}
+.tag.m{background:var(--yel);color:#3a2a00}.tag.h{background:light-dark(#fde3e6,#3b1419);color:var(--bad)}.tag.l{background:light-dark(#e6f3ea,#173522);color:var(--ok)}
 .add{background:var(--soft);border-radius:20px;padding:20px;margin-top:28px}
 .add h2,.panel h2{margin:0 0 12px;font-size:22px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -93,6 +93,23 @@ td.es{font-weight:700}
 .sync{color:var(--mut);font-size:14px;margin-top:24px}
 @media(max-width:760px){.study{grid-template-columns:minmax(0,1fr)}.big{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{grid-template-columns:minmax(0,1fr)}.cat{grid-template-columns:110px minmax(0,1fr) 60px}}
 @media(max-width:600px){table{font-size:14px}.grid2{grid-template-columns:minmax(0,1fr)}.grades button{font-size:15px}}
+/* question words */
+.sent{font-size:clamp(26px,5.5vw,38px);font-weight:700;line-height:1.25;margin:24px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gap{display:inline-block;min-width:3em;border-bottom:4px solid var(--red);margin:0 .12em;height:.9em;vertical-align:baseline}
+.fill{color:var(--red)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
+.opts button{font-size:20px;font-weight:700;min-height:56px}
+.opts button small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.right small{color:#fff}
+.opts button.wrong{border-color:var(--bad);color:var(--bad)}
+.opts button:disabled{cursor:default;opacity:1}
+.miss{margin:12px 0;padding:0;list-style:none;text-align:left}.miss li{padding:8px 0;border-bottom:1px solid var(--line)}.miss li span{display:block;color:var(--mut)}
+.qh{font-size:26px;margin:40px 0 4px}
+.qrow{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.qrow b{font-size:22px;display:block;line-height:1.2}.qrow .no{color:var(--mut)}.qrow p{margin:0}.qrow .eg{color:var(--mut);font-size:15px;margin-top:2px}
+.qacc{font-size:14px;color:var(--mut)}.qacc .bar{height:10px;margin-top:6px}.qacc .bar i{background:var(--ok)}.qacc .bar i.f{background:var(--bad)}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;margin-top:20px}
+@media(max-width:600px){.qrow{grid-template-columns:minmax(0,1fr) 110px;gap:4px 12px}.qrow>div:nth-child(2){grid-column:1/-1;grid-row:2}nav a{padding:12px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -103,7 +120,7 @@ td.es{font-weight:700}
    <div><h1>Spansk ordforråd</h1><p class="sub" id="sub">Norsk → spansk med repetisjon</p></div>
    <div class="streak"><b id="streak">0</b>dager på rad</div>
   </div>
-  <nav><a href="#ov" id="t-ov">Øv</a><a href="#ord" id="t-ord">Ordliste</a><a href="#fremgang" id="t-fremgang">Fremgang</a></nav>
+  <nav><a href="#ov" id="t-ov">Øv</a><a href="#ord" id="t-ord">Ordliste</a><a href="#sp" id="t-sp">Spørreord</a><a href="#fremgang" id="t-fremgang">Fremgang</a></nav>
  </div>
 </header>
 <main class="band"><div class="in">
@@ -117,6 +134,7 @@ td.es{font-weight:700}
    <div class="stat"><span>Nye ord igjen</span><b id="s-new">0</b></div>
    <div class="stat"><span>Øvd i dag</span><b id="s-today">0</b></div>
    <button id="rep" type="button" style="width:100%;margin-top:12px" hidden>Repeter dagens ord</button>
+   <button id="hard" type="button" style="width:100%;margin-top:8px" hidden>Øv på vanskelige ord</button>
    <h3 style="margin-top:22px">Nye ord fra</h3>
    <div class="chips" id="cats"></div>
    <h3 style="margin-top:22px">Retning</h3>
@@ -142,6 +160,20 @@ td.es{font-weight:700}
   </div>
   <div class="row" style="margin-top:14px"><button class="pri" type="submit">Legg til</button><span class="hint" id="addmsg" style="margin:10px 0 0"></span></div>
  </form>
+</section>
+
+<section id="v-sp" hidden>
+ <div class="study">
+  <div class="card" id="qcard" aria-live="polite"></div>
+  <aside class="side">
+   <h3>Slik virker det</h3>
+   <p class="hint">Velg spørreordet som passer i setningen. Du må skille dem fra hverandre, ikke bare huske dem. Ordene du bommer mest på, kommer oftere.</p>
+   <p class="hint">Med tastatur: 1–4 velger, Enter går videre.</p>
+  </aside>
+ </div>
+ <h2 class="qh">Oversikt og huskeregler</h2>
+ <div id="qov"></div>
+ <div class="note"><b>Aksenten avslører spørsmålet.</b> Alle spørreord har aksent, og spørsmålet står mellom ¿ og ?. Uten aksent er det vanlige småord: <i>que</i> = at/som, <i>cuando</i> = når (ikke spørsmål), <i>donde</i> = der, <i>porque</i> = fordi.</div>
 </section>
 
 <section id="v-fremgang" hidden>
@@ -176,15 +208,20 @@ buenos días|god morgen|Buenos días, señora.|God morgen, frue.
 buenas noches|god kveld / god natt|Buenas noches, hasta mañana.|God natt, vi ses i morgen.
 hasta luego|vi ses|Hasta luego, Ana.|Vi ses, Ana.
 lo siento|beklager|Lo siento, no entiendo.|Beklager, jeg forstår ikke.
-qué|hva|¿Qué es esto?|Hva er dette?
-dónde|hvor|¿Dónde vives?|Hvor bor du?
-cuándo|når|¿Cuándo llega el tren?|Når kommer toget?
-cómo|hvordan|¿Cómo estás?|Hvordan har du det?
-por qué|hvorfor|¿Por qué estudias español?|Hvorfor studerer du spansk?
-quién|hvem|¿Quién es él?|Hvem er han?
-cuánto|hvor mye|¿Cuánto cuesta?|Hvor mye koster det?
 también|også|Yo también hablo inglés.|Jeg snakker også engelsk.
 muy|veldig|Es muy bonito.|Det er veldig fint.`,
+"Spørreord":`qué|hva|¿Qué es esto?|Hva er dette?
+quién|hvem|¿Quién es él?|Hvem er han?
+cómo|hvordan|¿Cómo estás?|Hvordan har du det?
+dónde|hvor|¿Dónde vives?|Hvor bor du?
+adónde|hvor (hen)|¿Adónde vas?|Hvor skal du?
+de dónde|hvorfra|¿De dónde eres?|Hvor er du fra?
+cuándo|når|¿Cuándo llega el tren?|Når kommer toget?
+cuánto|hvor mye|¿Cuánto cuesta?|Hvor mye koster det?
+cuántos|hvor mange|¿Cuántos años tienes?|Hvor gammel er du?
+cuál|hvilken / hva (av flere)|¿Cuál prefieres?|Hvilken foretrekker du?
+por qué|hvorfor|¿Por qué estudias español?|Hvorfor studerer du spansk?
+porque|fordi|Estudio español porque me gusta.|Jeg studerer spansk fordi jeg liker det.`,
 "Personer":`el hombre|mann|El hombre lee el periódico.|Mannen leser avisen.
 la mujer|kvinne|La mujer trabaja en un hospital.|Kvinnen jobber på et sykehus.
 el niño|gutt / barn|El niño juega en el parque.|Gutten leker i parken.
@@ -359,7 +396,7 @@ const KEY='spansk-ordforrad-v1';
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
 let S,C;
-function fresh(){return {cards:[],custom:[],log:[],set:{npd:10,dir:'type',auto:1,cats:[]},t:0}}
+function fresh(){return {cards:[],custom:[],log:[],qw:[],set:{npd:10,dir:'type',auto:1,cats:[]},t:0}}
 function load(o){const f=fresh();S={...f,...o,set:{...f.set,...(o&&o.set||{})}};C=new Map(S.cards.map(c=>[c.w,c]))}
 try{load(JSON.parse(localStorage.getItem(KEY))||{})}catch(e){load({})}
 
@@ -390,12 +427,15 @@ async function speak(t){if(!t)return;try{if(window.AndroidTTS){window.AndroidTTS
 const canSpeak=()=>!!window.AndroidTTS||!!tts||'speechSynthesis' in window;
 
 /* session */
-let Q=[],sess={n:0,ok:0,total:0},st='ask',res=null,prac=false;
+let Q=[],sess={n:0,ok:0,total:0},st='ask',res=null,prac=false;/* prac: false | 'today' | 'hard' */
 /* a card was answered today if it carries today's stamp, or (older saves) its due date is exactly its interval from today */
 const seenToday=c=>c.s===today()||c.d===addDays(c.i);
 function todayIds(){const ids=new Set(words().map(w=>w.id));return S.cards.filter(c=>ids.has(c.w)&&seenToday(c)).map(c=>c.w)}
-function buildPractice(){const q=todayIds();for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
- Q=q;prac=true;sess={n:0,ok:0,total:Q.length};st='ask';res=null;draft=''}
+/* a word is hard when you keep pressing «Igjen» on it; pressing «Kunne det» in hard practice lowers it again */
+const hardScore=c=>(c.f||0)+(c.l||0)*.5+Math.max(0,2.5-c.e)*2;
+function hardIds(){const ids=new Set(words().map(w=>w.id));return S.cards.filter(c=>ids.has(c.w)&&c.r+c.i+(c.f||0)>0&&hardScore(c)>=1).sort((a,b)=>hardScore(b)-hardScore(a)).slice(0,20).map(c=>c.w)}
+function buildPractice(kind='today'){const q=kind==='hard'?hardIds():todayIds();for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}
+ Q=q;prac=kind;sess={n:0,ok:0,total:Q.length};st='ask';res=null;draft=''}
 function build(){prac=false;
  const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
  const due=S.cards.filter(c=>c.d<=t&&ids.has(c.w)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(c=>c.w);
@@ -423,25 +463,27 @@ function stats(){const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
  $('#s-due').textContent=due;$('#s-new').textContent=Math.max(0,S.set.npd-l.nw);$('#s-today').textContent=l.n;
  $('#streak').textContent=streak();
  $('#sub').textContent=due?`${due} ord å repetere i dag`:'Norsk → spansk med repetisjon';
- const n=todayIds().length,rb=$('#rep');rb.hidden=!n||prac;rb.textContent=`Repeter dagens ord (${n})`}
+ const n=todayIds().length,rb=$('#rep');rb.hidden=!n||!!prac;rb.textContent=`Repeter dagens ord (${n})`;
+ const hn=hardIds().length,hb=$('#hard');hb.hidden=!hn||!!prac;hb.textContent=`Øv på vanskelige ord (${hn})`}
 function streak(){let n=0,i=0;const has=d=>(logFor(d)||{}).n>0;if(!has(addDays(0)))i=-1;while(has(addDays(i))){n++;i--}return n}
 
 function showCard(){const el=$('#card');stats();
- if(!Q.length){const l=logFor(today())||{n:0},n=todayIds().length;
-  if(prac){
-   el.innerHTML=`<div class="done"><h2>Ferdig med repetisjonen!</h2>
-   <p class="hint">Du gikk gjennom ${sess.total} ord og kunne ${sess.ok} av ${sess.n} svar. Repetisjonen endrer ikke når ordene kommer tilbake.</p>
-   <div class="row" style="justify-content:center"><button class="pri" id="again">Repeter én gang til</button><button id="back">Tilbake til vanlig øving</button></div></div>`;
-   $('#again').onclick=()=>{buildPractice();showCard()};$('#back').onclick=()=>{build();showCard()};stats();return}
+ if(!Q.length){const l=logFor(today())||{n:0},n=todayIds().length,hn=hardIds().length;
+  if(prac){const hard=prac==='hard',more=hard?hn:sess.total;
+   el.innerHTML=`<div class="done"><h2>${hard?'Ferdig med de vanskelige ordene!':'Ferdig med repetisjonen!'}</h2>
+   <p class="hint">Du gikk gjennom ${sess.total} ord og kunne ${sess.ok} av ${sess.n} svar. ${hard?(hn?`${hn} ord er fortsatt på listen over vanskelige ord.`:'Ingen ord er igjen på listen over vanskelige ord.'):'Repetisjonen endrer ikke når ordene kommer tilbake.'}</p>
+   <div class="row" style="justify-content:center">${more?`<button class="pri" id="again">${hard?'Øv på dem igjen':'Repeter én gang til'}</button>`:''}<button class="${more?'':'pri'}" id="back">Tilbake til vanlig øving</button></div></div>`;
+   $('#again')&&($('#again').onclick=()=>{buildPractice(prac);showCard()});$('#back').onclick=()=>{build();showCard()};stats();return}
   el.innerHTML=`<div class="done"><h2>${sess.n||l.n?'Ferdig for i dag!':'Ingen ord akkurat nå'}</h2>
   <p class="hint">${sess.n?`Du øvde på ${sess.n} kort, ${sess.ok} uten å trykke «Igjen». `:''}${l.n?'Kom tilbake i morgen for nye repetisjoner.':'Velg flere kategorier eller legg til egne ord.'}</p>
-  <div class="row" style="justify-content:center">${n?`<button class="pri" id="rep2">Repeter dagens ord (${n})</button>`:''}<button class="${n?'':'pri'}" id="more">Lær 5 nye ord til</button></div></div>`;
-  $('#rep2')&&($('#rep2').onclick=()=>{buildPractice();showCard()});
+  <div class="row" style="justify-content:center">${n?`<button class="pri" id="rep2">Repeter dagens ord (${n})</button>`:''}${hn?`<button id="hard2">Vanskelige ord (${hn})</button>`:''}<button class="${n?'':'pri'}" id="more">Lær 5 nye ord til</button></div></div>`;
+  $('#rep2')&&($('#rep2').onclick=()=>{buildPractice('today');showCard()});
+  $('#hard2')&&($('#hard2').onclick=()=>{buildPractice('hard');showCard()});
   $('#more').onclick=()=>{S.set.npd+=5;save();build();showCard()};return}
  const w=W(Q[0]);if(!w){Q.shift();return showCard()}
  const c=C.get(w.id),isNew=!c,type=S.set.dir==='type';
  const pct=sess.total?Math.round(100*Math.min(sess.n,sess.total)/Math.max(sess.total,sess.n+Q.length)):0;
- let h=`<div class="meta"><span>${prac?'Repetisjon av dagens ord':esc(w.c)+(isNew?' · nytt ord':c.r===0?' · øver':'')}</span><span>${Q.length} igjen</span></div><div class="prog"><i style="width:${pct}%"></i></div>`;
+ let h=`<div class="meta"><span>${prac?(prac==='hard'?'Vanskelige ord · '+esc(w.c):'Repetisjon av dagens ord'):esc(w.c)+(isNew?' · nytt ord':c.r===0?' · øver':'')}</span><span>${Q.length} igjen</span></div><div class="prog"><i style="width:${pct}%"></i></div>`;
  if(type){
   h+=`<div class="prompt">${esc(w.no)}</div><p class="hint">Skriv det på spansk${/^(el|la|los|las) /.test(w.es)?' – med artikkel':''}</p>
   <div class="ansrow"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es" enterkeyhint="done" placeholder="Ditt svar" ${st==='show'?'readonly':''}>${st==='ask'?'<button class="pri" id="chk">Sjekk</button>':''}</div>`;
@@ -480,10 +522,11 @@ window.visualViewport?.addEventListener('resize',()=>setTimeout(reveal,50));
 let draft='',spoken=false;
 function check(){const w=W(Q[0]);res={...judge(draft,w),a:draft};st='show';spoken=false;showCard()}
 function grade(g){const id=Q[0];
- if(prac){Q.shift();if(g===1)Q.splice(Math.min(3,Q.length),0,id);sess.n++;if(g>1)sess.ok++;st='ask';res=null;draft='';showCard();return}
+ if(prac){const pc=C.get(id);if(pc){if(g===1)pc.f=(pc.f||0)+1;else if(prac==='hard')pc.f=Math.max(0,(pc.f||0)-1);save()}
+  Q.shift();if(g===1)Q.splice(Math.min(3,Q.length),0,id);sess.n++;if(g>1)sess.ok++;st='ask';res=null;draft='';showCard();return}
  let c=C.get(id);const L=logToday();
  if(!c){c=blank(id);C.set(id,c);S.cards.push(c);L.nw++}
- L.n++;Object.assign(c,next(c,g),{s:today()});
+ L.n++;Object.assign(c,next(c,g),{s:today()});if(g===1)c.f=(c.f||0)+1;
  Q.shift();if(g===1)Q.splice(Math.min(3,Q.length),0,id);
  sess.n++;if(g>1)sess.ok++;
  st='ask';res=null;draft='';save();showCard()}
@@ -495,7 +538,7 @@ function chips(){
  $('#dirs').querySelectorAll('button').forEach(b=>{b.className=b.dataset.d===S.set.dir?'on':'';b.onclick=()=>{S.set.dir=b.dataset.d;save();chips();st='ask';draft='';showCard()}})}
 
 /* word list */
-function status(id){const c=C.get(id);if(!c)return ['Ny',''];if(c.r===0)return ['Øver',''];if(c.i>=21)return ['Mestret','m'];
+function status(id){const c=C.get(id);if(!c)return ['Ny',''];if(hardScore(c)>=1&&c.r+c.i+(c.f||0)>0)return ['Vanskelig','h'];if(c.r===0)return ['Øver',''];if(c.i>=21)return ['Mestret','m'];
  const d=new Date(c.d+'T00:00');return ['Neste '+d.toLocaleDateString('no',{day:'numeric',month:'short'}),'l']}
 function list(){const q=norm($('#q').value),f=$('#fc').value;
  const ws=words().filter(w=>(!f||w.c===f)&&(!q||plain(norm(w.es)).includes(plain(q))||norm(w.no).includes(q)));
@@ -503,7 +546,8 @@ function list(){const q=norm($('#q').value),f=$('#fc').value;
  $('#list tbody').innerHTML=ws.map(w=>{const [s,k]=status(w.id);return `<tr><td class="es" lang="es">${esc(w.es)}</td><td>${esc(w.no)}</td><td>${esc(w.c)}</td><td><span class="tag ${k}">${esc(s)}</span></td><td>${w.c==='Mine ord'?`<button data-del="${esc(w.id)}" aria-label="Slett ${esc(w.es)}">Slett</button>`:''}</td></tr>`}).join('');
  $('#list').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;S.custom=S.custom.filter(w=>w.id!==id);S.cards=S.cards.filter(c=>c.w!==id);C.delete(id);Q=Q.filter(x=>x!==id);save();list();chips()})}
 function fillCats(){$('#fc').innerHTML='<option value="">Alle kategorier</option>'+CATS.concat(S.custom.length?['Mine ord']:[]).map(c=>`<option>${esc(c)}</option>`).join('')}
-$('#rep').onclick=()=>{buildPractice();showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})};
+$('#rep').onclick=()=>{buildPractice('today');showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})};
+$('#hard').onclick=()=>{buildPractice('hard');showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})};
 $('#q').oninput=list;$('#fc').onchange=list;
 $('#addf').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim();const es=g('#a-es'),no=g('#a-no');if(!es||!no)return;
  if(words().some(w=>norm(w.es)===norm(es))){$('#addmsg').textContent=`«${es}» finnes allerede.`;return}
@@ -511,6 +555,103 @@ $('#addf').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim();const es
  ['#a-es','#a-no','#a-xe','#a-xn'].forEach(i=>$(i).value='');$('#addmsg').textContent=`La til «${es}». Det kommer med blant nye ord.`;
  fillCats();list();chips();if(!Q.length){build();showCard()}};
 addEventListener('claude:export',e=>e.detail.setRows('#list',words().map(w=>({Spansk:w.es,Norsk:w.no,Kategori:w.c,Status:status(w.id)[0],Eksempel:w.xe||'',Oversettelse:w.xn||''}))));
+
+/* question words: overview + choose-the-word drill */
+const QW=[
+ ['qué','hva','Om ting og handlinger.','¿Qué es esto? – Hva er dette?'],
+ ['quién','hvem','Bare om personer. Flertall: quiénes.','¿Quién es? – Hvem er det?'],
+ ['cómo','hvordan','Måte og tilstand. Brukes også når du spør hva noen heter.','¿Cómo te llamas? – Hva heter du?'],
+ ['dónde','hvor','Hvor noe er. Med de foran blir det hvorfra.','¿De dónde eres? – Hvor er du fra?'],
+ ['adónde','hvor (hen)','Retning: a = til. Brukes med verb som ir og venir.','¿Adónde vas? – Hvor skal du?'],
+ ['cuándo','når','Tid. Husk: cuán-D-o – D som i Dato og tiD.','¿Cuándo vienes? – Når kommer du?'],
+ ['cuánto','hvor mye','Mengde og pris. Husk: cuán-T-o – T som i Tall.','¿Cuánto cuesta? – Hvor mye koster det?'],
+ ['cuántos','hvor mange','Ting du kan telle. Bøyes etter ordet: cuántos años, cuántas personas.','¿Cuántos años tienes? – Hvor gammel er du?'],
+ ['cuál','hvilken / hva','Valg mellom flere. Også «hva er navnet / nummeret ditt».','¿Cuál es tu nombre? – Hva er navnet ditt?'],
+ ['por qué','hvorfor','To ord og aksent når du spør.','¿Por qué no vienes? – Hvorfor kommer du ikke?'],
+ ['porque','fordi','Ett ord uten aksent: det er svaret.','Porque estoy cansado. – Fordi jeg er trøtt.']];
+const SENT=`¿___ es esto?|qué|Hva er dette?
+¿___ hora es?|qué|Hva er klokka?
+¿___ quieres comer?|qué|Hva vil du spise?
+¿___ haces el fin de semana?|qué|Hva gjør du i helga?
+¿___ significa esta palabra?|qué|Hva betyr dette ordet?
+¿___ es tu profesor?|quién|Hvem er læreren din?
+¿___ llama?|quién|Hvem ringer?
+¿___ vive aquí?|quién|Hvem bor her?
+¿Con ___ vas al cine?|quién|Hvem skal du på kino med?
+¿___ tiene las llaves?|quién|Hvem har nøklene?
+¿___ te llamas?|cómo|Hva heter du?
+¿___ estás?|cómo|Hvordan har du det?
+¿___ se dice «takk» en español?|cómo|Hvordan sier man «takk» på spansk?
+¿___ vas al trabajo?|cómo|Hvordan kommer du deg til jobb?
+¿___ es tu casa?|cómo|Hvordan er huset ditt?
+¿___ está el baño?|dónde|Hvor er toalettet?
+¿___ vives?|dónde|Hvor bor du?
+¿___ trabajas?|dónde|Hvor jobber du?
+¿___ están mis gafas?|dónde|Hvor er brillene mine?
+¿De ___ eres?|dónde|Hvor er du fra?
+¿___ vas?|adónde|Hvor skal du?
+¿___ vamos esta noche?|adónde|Hvor skal vi i kveld?
+¿___ llega el tren?|cuándo|Når kommer toget?
+¿___ es tu cumpleaños?|cuándo|Når har du bursdag?
+¿___ empiezas a trabajar?|cuándo|Når begynner du å jobbe?
+¿___ volvemos a casa?|cuándo|Når drar vi hjem?
+¿___ cuesta?|cuánto|Hvor mye koster det?
+¿___ es todo?|cuánto|Hvor mye blir det til sammen?
+¿___ tiempo tienes?|cuánto|Hvor mye tid har du?
+¿___ dinero necesitas?|cuánto|Hvor mye penger trenger du?
+¿___ años tienes?|cuántos|Hvor gammel er du?
+¿___ hermanos tienes?|cuántos|Hvor mange søsken har du?
+¿___ personas hay?|cuántas|Hvor mange personer er det?
+¿___ es tu nombre?|cuál|Hva er navnet ditt?
+¿___ es tu número de teléfono?|cuál|Hva er telefonnummeret ditt?
+¿___ prefieres, el rojo o el azul?|cuál|Hvilken foretrekker du, den røde eller den blå?
+¿___ es la capital de Noruega?|cuál|Hva er hovedstaden i Norge?
+¿___ estudias español?|por qué|Hvorfor studerer du spansk?
+¿___ no vienes?|por qué|Hvorfor kommer du ikke?
+¿___ estás triste?|por qué|Hvorfor er du lei deg?
+¿___ llegas tarde?|por qué|Hvorfor kommer du for sent?
+No voy ___ estoy cansado.|porque|Jeg drar ikke fordi jeg er trøtt.
+Estudio español ___ me gusta.|porque|Jeg studerer spansk fordi jeg liker det.`.split('\n').map(l=>l.split('|'));
+const CONF={'qué':['cuál','quién','cómo'],'cuál':['qué','quién','cuánto'],'quién':['qué','cuál','dónde'],'cómo':['qué','cuánto','cuándo'],
+ 'dónde':['adónde','cuándo','cómo'],'adónde':['dónde','cuándo','qué'],'cuándo':['cuánto','dónde','cómo'],'cuánto':['cuándo','cuántos','qué'],
+ 'cuántos':['cuánto','cuándo','cuántas'],'cuántas':['cuántos','cuánto','cuándo'],'por qué':['porque','qué','cómo'],'porque':['por qué','qué','cuando']};
+const qkey=a=>a==='cuántas'?'cuántos':a;
+function qst(w){let e=S.qw.find(x=>x.w===w);if(!e){e={w,r:0,f:0};S.qw.push(e)}return e}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let D=null;
+/* 10 sentences per round, weighted towards the words you miss most (and those not tried yet) */
+function newRound(){const pool=SENT.map((x,i)=>{const e=S.qw.find(q=>q.w===qkey(x[1]))||{r:0,f:0},n=e.r+e.f;return {i,wt:1+(n?4*e.f/n:1.5)}});
+ const pick=[];while(pick.length<10&&pool.length){const tot=pool.reduce((a,p)=>a+p.wt,0);let r=Math.random()*tot,k=0;while(k<pool.length-1&&(r-=pool[k].wt)>0)k++;pick.push(SENT[pool[k].i]);pool.splice(k,1)}
+ D={q:pick,o:pick.map(x=>shuf([x[1],...CONF[x[1]]])),i:0,ok:0,pick:null,miss:[]}}
+const cap=(pre,w)=>/^[¿¡]?$/.test(pre.trim())?w[0].toUpperCase()+w.slice(1):w;
+const filled=(es,a)=>{const [b,c]=es.split('___');return b+cap(b,a)+c};
+function renderQ(){const el=$('#qcard');if(!D)newRound();
+ if(D.i>=D.q.length){
+  el.innerHTML=`<div class="done"><h2>${D.ok} av ${D.q.length} riktige</h2>
+  <p class="hint">${D.ok===D.q.length?'Helt feilfritt! ¡Muy bien!':'Disse bommet du på:'}</p>
+  ${D.miss.length?`<ul class="miss">${D.miss.map(i=>{const [es,a,no]=D.q[i];return `<li lang="es">${esc(filled(es,a))}<span>${esc(no)}</span></li>`}).join('')}</ul>`:''}
+  <div class="row" style="justify-content:center"><button class="pri" id="qnew">Ny runde</button></div></div>`;
+  $('#qnew').onclick=()=>{newRound();renderQ();renderQov()};$('#qnew').focus({preventScroll:true});return}
+ const [es,a,no]=D.q[D.i],opts=D.o[D.i],done=D.pick!==null,[b,c]=es.split('___');
+ const pct=Math.round(100*D.i/D.q.length);
+ el.innerHTML=`<div class="meta"><span>Spørreord · ${D.i+1} av ${D.q.length}</span><span>${D.ok} riktige</span></div><div class="prog"><i style="width:${pct}%"></i></div>
+ <div class="sent" lang="es"><span>${esc(b)}${done?`<span class="fill">${esc(cap(b,a))}</span>`:'<span class="gap"></span>'}${esc(c)}</span>${done&&canSpeak()?`<button class="spk" id="qsp" aria-label="Hør setningen">${SPK}</button>`:''}</div>
+ <p class="hint">${done?`${D.pick===a?'<b style="color:var(--ok)">Riktig!</b> ':`<b style="color:var(--bad)">Ikke helt</b> – det er «${esc(a)}». `}${esc(no)}`:'Hvilket spørreord passer?'}</p>
+ <div class="opts">${opts.map((o,k)=>`<button data-o="${esc(o)}" class="${done?(o===a?'right':o===D.pick?'wrong':''):''}" ${done?'disabled':''}>${esc(o)}<small>${done&&(o===a||o===D.pick)?esc((QW.find(q=>q[0]===qkey(o))||['',o==='cuando'?'når (ikke spørsmål)':''])[1]):done?'':k+1}</small></button>`).join('')}</div>
+ ${done?`<button class="pri" id="qnext" style="width:100%">${D.i+1<D.q.length?'Neste':'Se resultatet'}</button>`:''}`;
+ el.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>choose(x.dataset.o));
+ if(done){$('#qsp')&&($('#qsp').onclick=()=>speak(filled(es,a)));$('#qnext').onclick=qnext;$('#qnext').focus({preventScroll:true});
+  setTimeout(()=>$('#qnext')?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'}),50)}}
+function choose(o){if(!D||D.pick!==null||D.i>=D.q.length)return;const [es,a]=D.q[D.i];D.pick=o;const e=qst(qkey(a));
+ if(o===a){e.r++;D.ok++}else{e.f++;D.miss.push(D.i)}
+ save();renderQ();renderQov();if(S.set.auto)speak(filled(es,a))}
+function qnext(){D.i++;D.pick=null;renderQ()}
+function renderQov(){$('#qov').innerHTML=QW.map(([w,no,tip,eg])=>{const e=S.qw.find(x=>x.w===w)||{r:0,f:0},n=e.r+e.f;
+ return `<div class="qrow"><div><b lang="es">${esc(w)}</b><span class="no">${esc(no)}</span></div><div><p>${esc(tip)}</p><p class="eg" lang="es">${esc(eg)}</p></div>
+ <div class="qacc">${n?`${e.r} av ${n} riktige<div class="bar"><i style="width:${100*e.r/n}%"></i><i class="f" style="width:${100*e.f/n}%"></i></div>`:'Ikke øvd ennå'}</div></div>`}).join('')}
+addEventListener('keydown',e=>{if(view!=='sp'||!D||D.i>=D.q.length||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(D.pick===null&&/^[1-4]$/.test(e.key)){e.preventDefault();choose(D.o[D.i][+e.key-1])}
+ else if(D.pick!==null&&e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();qnext()}});
 
 /* progress */
 function prog(){const ws=words(),ids=new Set(ws.map(w=>w.id)),cs=S.cards.filter(c=>ids.has(c.w));
@@ -532,9 +673,9 @@ $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Er du si
 
 /* views */
 let view='ov';
-function route(){const v=(location.hash||'#ov').slice(1);view=['ov','ord','fremgang'].includes(v)?v:'ov';
- for(const k of ['ov','ord','fremgang']){$('#v-'+k).hidden=k!==view;$('#t-'+k).classList.toggle('on',k===view)}
- if(view==='ov')showCard();if(view==='ord'){fillCats();list()}if(view==='fremgang')prog()}
+function route(){const v=(location.hash||'#ov').slice(1);view=['ov','ord','sp','fremgang'].includes(v)?v:'ov';
+ for(const k of ['ov','ord','sp','fremgang']){$('#v-'+k).hidden=k!==view;$('#t-'+k).classList.toggle('on',k===view)}
+ if(view==='ov')showCard();if(view==='ord'){fillCats();list()}if(view==='sp'){renderQ();renderQov()}if(view==='fremgang')prog()}
 addEventListener('hashchange',route);
 
 function start(d){if(d&&d.draft)draft=d.draft;build();chips();route()}
