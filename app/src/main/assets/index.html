@@ -110,6 +110,8 @@ td.es{font-weight:700}
 .sent{font-size:clamp(26px,5.5vw,38px);font-weight:700;line-height:1.25;margin:24px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .gap{display:inline-block;min-width:3em;border-bottom:4px solid var(--red);margin:0 .12em;height:.9em;vertical-align:baseline}
 .fill{color:var(--red)}
+.hl{color:var(--red)}.nol{margin:20px 0 -12px;font-size:18px;color:var(--mut)}.nol .hl{color:var(--ink)}
+.sent.es2{font-size:clamp(22px,4.5vw,30px);margin:8px 0 4px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 14px}
 .opts button{font-size:20px;font-weight:700;min-height:56px}
 .opts button small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
@@ -177,8 +179,9 @@ td.es{font-weight:700}
  <div class="study">
   <div class="card" id="qcard" aria-live="polite"></div>
   <aside class="side">
-   <h3>Slik virker det</h3>
-   <p class="hint">Velg spørreordet som passer i setningen. Du må skille dem fra hverandre, ikke bare huske dem. Ordene du bommer mest på, kommer oftere.</p>
+   <h3>Nivå</h3>
+   <div class="chips" id="qlev"><button data-l="1">Nivå 1: norsk setning</button><button data-l="2">Nivå 2: norsk og spansk</button></div>
+   <p class="hint" style="margin-top:12px">På nivå 1 ser du spørsmålet på norsk og velger det spanske spørreordet. På nivå 2 ser du også den spanske setningen. Ordene du bommer mest på, kommer oftere.</p>
    <p class="hint">Med tastatur: 1–4 velger, Enter går videre.</p>
   </aside>
  </div>
@@ -398,7 +401,37 @@ amarillo|gul|El sol es amarillo.|Sola er gul.
 negro|svart|Llevo un abrigo negro.|Jeg har på meg en svart frakk.
 blanco|hvit|La casa es blanca.|Huset er hvitt.
 gris|grå|Hoy el cielo está gris.|I dag er himmelen grå.
-marrón|brun|Tengo un perro marrón.|Jeg har en brun hund.`};
+marrón|brun|Tengo un perro marrón.|Jeg har en brun hund.`,
+"Kirke":`la iglesia|kirke|Vamos a la iglesia el domingo.|Vi går i kirken på søndag.
+la misa|messe|La misa empieza a las once.|Messen begynner klokka elleve.
+el culto|gudstjeneste|El culto es a las diez.|Gudstjenesten er klokka ti.
+Dios|Gud|Dios es amor.|Gud er kjærlighet.
+la Biblia|Bibelen|Leo la Biblia cada día.|Jeg leser i Bibelen hver dag.
+la oración|bønn|Hacemos una oración por la paz.|Vi ber en bønn for fred.
+rezar|å be|Rezamos juntos antes de comer.|Vi ber sammen før vi spiser.
+el sacerdote|prest (katolsk)|El sacerdote celebra la misa.|Presten holder messen.
+el pastor|pastor / prest|El pastor predica cada domingo.|Pastoren preker hver søndag.
+el sermón|preken|El sermón fue muy bonito.|Prekenen var veldig fin.
+la fe|tro|Ella tiene mucha fe.|Hun har en sterk tro.
+creer|å tro|Creo en Dios.|Jeg tror på Gud.
+la cruz|kors|Hay una cruz en el altar.|Det står et kors på alteret.
+el altar|alter|Las velas están en el altar.|Lysene står på alteret.
+la vela|lys (stearinlys)|Encendemos una vela.|Vi tenner et lys.
+el himno|salme|Cantamos un himno.|Vi synger en salme.
+cantar|å synge|Me gusta cantar en la iglesia.|Jeg liker å synge i kirken.
+el coro|kor|Mi hermana canta en el coro.|Søsteren min synger i koret.
+el bautismo|dåp|El bautismo es el domingo.|Dåpen er på søndag.
+la boda|bryllup|La boda es en la catedral.|Bryllupet er i domkirken.
+la catedral|domkirke / katedral|La catedral es muy antigua.|Domkirken er veldig gammel.
+la comunión|nattverd|Hoy hay comunión.|I dag er det nattverd.
+la bendición|velsignelse|El pastor da la bendición.|Pastoren lyser velsignelsen.
+la paz|fred|La paz sea contigo.|Fred være med deg.
+el amor|kjærlighet|El amor es paciente.|Kjærligheten er tålmodig.
+el ángel|engel|Los niños cantan como ángeles.|Barna synger som engler.
+el cielo|himmel|Padre nuestro que estás en el cielo.|Fader vår, du som er i himmelen.
+la Navidad|jul|¡Feliz Navidad!|God jul!
+la Semana Santa|påskeuka|En Semana Santa hay procesiones.|I påskeuka er det prosesjoner.
+amén|amen|Por los siglos de los siglos, amén.|I all evighet, amen.`};
 const WORDS=[];
 for(const [c,txt] of Object.entries(RAW))for(const ln of txt.split('\n')){const [es,no,xe,xn]=ln.split('|');WORDS.push({id:es,es,no,xe,xn,c})}
 const CATS=Object.keys(RAW);
@@ -578,89 +611,108 @@ $('#addf').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim();const es
  fillCats();list();chips();if(!Q.length){build();showCard()}};
 addEventListener('claude:export',e=>e.detail.setRows('#list',words().map(w=>({Spansk:w.es,Norsk:w.no,Kategori:w.c,Status:status(w.id)[0],Eksempel:w.xe||'',Oversettelse:w.xn||''}))));
 
-/* question words: overview + choose-the-word drill */
+/* question words: overview + choose-the-word drill
+   Level 1: the Norwegian question (its question word marked) -> pick the Spanish word.
+   Level 2: the Norwegian question shown above the Spanish sentence with a gap. */
 const QW=[
  ['qué','hva','Om ting og handlinger.','¿Qué es esto? – Hva er dette?'],
  ['quién','hvem','Bare om personer. Flertall: quiénes.','¿Quién es? – Hvem er det?'],
  ['cómo','hvordan','Måte og tilstand. Brukes også når du spør hva noen heter.','¿Cómo te llamas? – Hva heter du?'],
  ['dónde','hvor','Hvor noe er. Med de foran blir det hvorfra.','¿De dónde eres? – Hvor er du fra?'],
- ['adónde','hvor (hen)','Retning: a = til. Brukes med verb som ir og venir.','¿Adónde vas? – Hvor skal du?'],
+ ['adónde','hvorhen','Retning: a = til. Brukes med verb som ir og venir.','¿Adónde vas? – Hvor skal du hen?'],
  ['cuándo','når','Tid. Husk: cuán-D-o – D som i Dato og tiD.','¿Cuándo vienes? – Når kommer du?'],
  ['cuánto','hvor mye','Mengde og pris. Husk: cuán-T-o – T som i Tall.','¿Cuánto cuesta? – Hvor mye koster det?'],
  ['cuántos','hvor mange','Ting du kan telle. Bøyes etter ordet: cuántos años, cuántas personas.','¿Cuántos años tienes? – Hvor gammel er du?'],
  ['cuál','hvilken / hva','Valg mellom flere. Også «hva er navnet / nummeret ditt».','¿Cuál es tu nombre? – Hva er navnet ditt?'],
  ['por qué','hvorfor','To ord og aksent når du spør.','¿Por qué no vienes? – Hvorfor kommer du ikke?'],
  ['porque','fordi','Ett ord uten aksent: det er svaret.','Porque estoy cansado. – Fordi jeg er trøtt.']];
-const SENT=`¿___ es esto?|qué|Hva er dette?
-¿___ hora es?|qué|Hva er klokka?
-¿___ quieres comer?|qué|Hva vil du spise?
-¿___ haces el fin de semana?|qué|Hva gjør du i helga?
-¿___ significa esta palabra?|qué|Hva betyr dette ordet?
-¿___ es tu profesor?|quién|Hvem er læreren din?
-¿___ llama?|quién|Hvem ringer?
-¿___ vive aquí?|quién|Hvem bor her?
-¿Con ___ vas al cine?|quién|Hvem skal du på kino med?
-¿___ tiene las llaves?|quién|Hvem har nøklene?
-¿___ te llamas?|cómo|Hva heter du?
-¿___ estás?|cómo|Hvordan har du det?
-¿___ se dice «takk» en español?|cómo|Hvordan sier man «takk» på spansk?
-¿___ vas al trabajo?|cómo|Hvordan kommer du deg til jobb?
-¿___ es tu casa?|cómo|Hvordan er huset ditt?
-¿___ está el baño?|dónde|Hvor er toalettet?
-¿___ vives?|dónde|Hvor bor du?
-¿___ trabajas?|dónde|Hvor jobber du?
-¿___ están mis gafas?|dónde|Hvor er brillene mine?
-¿De ___ eres?|dónde|Hvor er du fra?
-¿___ vas?|adónde|Hvor skal du?
-¿___ vamos esta noche?|adónde|Hvor skal vi i kveld?
-¿___ llega el tren?|cuándo|Når kommer toget?
-¿___ es tu cumpleaños?|cuándo|Når har du bursdag?
-¿___ empiezas a trabajar?|cuándo|Når begynner du å jobbe?
-¿___ volvemos a casa?|cuándo|Når drar vi hjem?
-¿___ cuesta?|cuánto|Hvor mye koster det?
-¿___ es todo?|cuánto|Hvor mye blir det til sammen?
-¿___ tiempo tienes?|cuánto|Hvor mye tid har du?
-¿___ dinero necesitas?|cuánto|Hvor mye penger trenger du?
-¿___ años tienes?|cuántos|Hvor gammel er du?
-¿___ hermanos tienes?|cuántos|Hvor mange søsken har du?
-¿___ personas hay?|cuántas|Hvor mange personer er det?
-¿___ es tu nombre?|cuál|Hva er navnet ditt?
-¿___ es tu número de teléfono?|cuál|Hva er telefonnummeret ditt?
-¿___ prefieres, el rojo o el azul?|cuál|Hvilken foretrekker du, den røde eller den blå?
-¿___ es la capital de Noruega?|cuál|Hva er hovedstaden i Norge?
-¿___ estudias español?|por qué|Hvorfor studerer du spansk?
-¿___ no vienes?|por qué|Hvorfor kommer du ikke?
-¿___ estás triste?|por qué|Hvorfor er du lei deg?
-¿___ llegas tarde?|por qué|Hvorfor kommer du for sent?
-No voy ___ estoy cansado.|porque|Jeg drar ikke fordi jeg er trøtt.
-Estudio español ___ me gusta.|porque|Jeg studerer spansk fordi jeg liker det.`.split('\n').map(l=>l.split('|'));
+/* spanish | answer | norwegian | norwegian word(s) to mark | note shown after answering | 2 = level 2 only (Norwegian asks differently) */
+const SENT=`¿___ es esto?|qué|Hva er dette?|Hva||
+¿___ hora es?|qué|Hva er klokka?|Hva|Spansk sier «hvilken time er det».|
+¿___ quieres comer?|qué|Hva vil du spise?|Hva||
+¿___ haces el fin de semana?|qué|Hva gjør du i helga?|Hva||
+¿___ significa esta palabra?|qué|Hva betyr dette ordet?|Hva||
+¿___ es tu profesor?|quién|Hvem er læreren din?|Hvem||
+¿___ llama?|quién|Hvem ringer?|Hvem||
+¿___ vive aquí?|quién|Hvem bor her?|Hvem||
+¿Con ___ vas al cine?|quién|Hvem skal du på kino med?|Hvem|Spansk setter «med» først: con quién = med hvem.|
+¿___ tiene las llaves?|quién|Hvem har nøklene?|Hvem||
+¿___ te llamas?|cómo|Hva heter du?|Hva|Spansk sier «hvordan kaller du deg».|2
+¿___ estás?|cómo|Hvordan har du det?|Hvordan||
+¿___ se dice «takk» en español?|cómo|Hvordan sier man «takk» på spansk?|Hvordan||
+¿___ vas al trabajo?|cómo|Hvordan kommer du deg til jobb?|Hvordan||
+¿___ es tu casa?|cómo|Hvordan er huset ditt?|Hvordan||
+¿___ está el baño?|dónde|Hvor er toalettet?|Hvor||
+¿___ vives?|dónde|Hvor bor du?|Hvor||
+¿___ trabajas?|dónde|Hvor jobber du?|Hvor||
+¿___ están mis gafas?|dónde|Hvor er brillene mine?|Hvor||
+¿De ___ eres?|dónde|Hvor er du fra?|Hvor|de dónde = hvorfra.|2
+¿___ vas?|adónde|Hvorhen skal du?|Hvorhen|Med retning (gå, dra, reise) bruker spansk adónde.|
+¿___ vamos esta noche?|adónde|Hvorhen skal vi i kveld?|Hvorhen|Med retning (gå, dra, reise) bruker spansk adónde.|
+¿___ llega el tren?|cuándo|Når kommer toget?|Når||
+¿___ es tu cumpleaños?|cuándo|Når har du bursdag?|Når||
+¿___ empiezas a trabajar?|cuándo|Når begynner du å jobbe?|Når||
+¿___ volvemos a casa?|cuándo|Når drar vi hjem?|Når||
+¿___ cuesta?|cuánto|Hvor mye koster det?|Hvor mye||
+¿___ es todo?|cuánto|Hvor mye blir det til sammen?|Hvor mye||
+¿___ tiempo tienes?|cuánto|Hvor mye tid har du?|Hvor mye||
+¿___ dinero necesitas?|cuánto|Hvor mye penger trenger du?|Hvor mye||
+¿___ años tienes?|cuántos|Hvor gammel er du?|Hvor gammel|Spansk sier «hvor mange år har du».|2
+¿___ hermanos tienes?|cuántos|Hvor mange søsken har du?|Hvor mange|hermanos er hankjønn, derfor cuántos.|
+¿___ personas hay?|cuántas|Hvor mange personer er det?|Hvor mange|personas er hunkjønn, derfor cuántas.|2
+¿___ es tu nombre?|cuál|Hva er navnet ditt?|Hva|Hva er + navn, nummer eller adresse = cuál.|2
+¿___ es tu número de teléfono?|cuál|Hva er telefonnummeret ditt?|Hva|Hva er + navn, nummer eller adresse = cuál.|2
+¿___ prefieres, el rojo o el azul?|cuál|Hvilken foretrekker du, den røde eller den blå?|Hvilken||
+¿___ es la capital de Noruega?|cuál|Hva er hovedstaden i Norge?|Hva|Hva er + noe du velger ut blant mange = cuál.|2
+¿___ estudias español?|por qué|Hvorfor studerer du spansk?|Hvorfor||
+¿___ no vienes?|por qué|Hvorfor kommer du ikke?|Hvorfor||
+¿___ estás triste?|por qué|Hvorfor er du lei deg?|Hvorfor||
+¿___ llegas tarde?|por qué|Hvorfor kommer du for sent?|Hvorfor||
+No voy ___ estoy cansado.|porque|Jeg drar ikke fordi jeg er trøtt.|fordi||
+Estudio español ___ me gusta.|porque|Jeg studerer spansk fordi jeg liker det.|fordi||`.split('\n').map(l=>l.split('|'));
+/* wrong answers to offer: the words most easily mixed up with the right one */
 const CONF={'qué':['cuál','quién','cómo'],'cuál':['qué','quién','cuánto'],'quién':['qué','cuál','dónde'],'cómo':['qué','cuánto','cuándo'],
  'dónde':['adónde','cuándo','cómo'],'adónde':['dónde','cuándo','qué'],'cuándo':['cuánto','dónde','cómo'],'cuánto':['cuándo','cuántos','qué'],
  'cuántos':['cuánto','cuándo','cuántas'],'cuántas':['cuántos','cuánto','cuándo'],'por qué':['porque','qué','cómo'],'porque':['por qué','qué','cuando']};
+/* level 1 shows only Norwegian, so leave out choices the Norwegian sentence cannot tell apart */
+const CONF1={...CONF,'qué':['quién','cómo','cuándo'],'quién':['qué','cómo','dónde'],'dónde':['cuándo','cómo','quién'],'cuántos':['cuánto','cuándo','qué']};
 const qkey=a=>a==='cuántas'?'cuántos':a;
+const qlev=()=>S.set.ql===2?2:1;
 function qst(w){let e=S.qw.find(x=>x.w===w);if(!e){e={w,r:0,f:0};S.qw.push(e)}return e}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let D=null;
 /* 10 sentences per round, weighted towards the words you miss most (and those not tried yet) */
-function newRound(){const pool=SENT.map((x,i)=>{const e=S.qw.find(q=>q.w===qkey(x[1]))||{r:0,f:0},n=e.r+e.f;return {i,wt:1+(n?4*e.f/n:1.5)}});
- const pick=[];while(pick.length<10&&pool.length){const tot=pool.reduce((a,p)=>a+p.wt,0);let r=Math.random()*tot,k=0;while(k<pool.length-1&&(r-=pool[k].wt)>0)k++;pick.push(SENT[pool[k].i]);pool.splice(k,1)}
- D={q:pick,o:pick.map(x=>shuf([x[1],...CONF[x[1]]])),i:0,ok:0,pick:null,miss:[]}}
+function newRound(){const lv=qlev(),src=SENT.filter(x=>lv===2||x[5]!=='2'),conf=lv===1?CONF1:CONF;
+ const pool=src.map(x=>{const e=S.qw.find(q=>q.w===qkey(x[1]))||{r:0,f:0},n=e.r+e.f;return {x,wt:1+(n?4*e.f/n:1.5)}});
+ const pick=[];while(pick.length<10&&pool.length){const tot=pool.reduce((a,p)=>a+p.wt,0);let r=Math.random()*tot,k=0;while(k<pool.length-1&&(r-=pool[k].wt)>0)k++;pick.push(pool[k].x);pool.splice(k,1)}
+ D={lv,q:pick,o:pick.map(x=>shuf([x[1],...conf[x[1]]])),i:0,ok:0,pick:null,miss:[]}}
 const cap=(pre,w)=>/^[¿¡]?$/.test(pre.trim())?w[0].toUpperCase()+w.slice(1):w;
 const filled=(es,a)=>{const [b,c]=es.split('___');return b+cap(b,a)+c};
-function renderQ(){const el=$('#qcard');if(!D)newRound();
- if(D.i>=D.q.length){
+const mark=(no,hl)=>{const i=hl?no.indexOf(hl):-1;return i<0?esc(no):esc(no.slice(0,i))+'<b class="hl">'+esc(hl)+'</b>'+esc(no.slice(i+hl.length))};
+function renderQ(){const el=$('#qcard');if(!D||D.lv!==qlev())newRound();
+ if(D.i>=D.q.length){const up=D.lv===1&&D.ok>=8;
   el.innerHTML=`<div class="done"><h2>${D.ok} av ${D.q.length} riktige</h2>
   <p class="hint">${D.ok===D.q.length?'Helt feilfritt! ¡Muy bien!':'Disse bommet du på:'}</p>
   ${D.miss.length?`<ul class="miss">${D.miss.map(i=>{const [es,a,no]=D.q[i];return `<li lang="es">${esc(filled(es,a))}<span>${esc(no)}</span></li>`}).join('')}</ul>`:''}
-  <div class="row" style="justify-content:center"><button class="pri" id="qnew">Ny runde</button></div></div>`;
-  $('#qnew').onclick=()=>{newRound();renderQ();renderQov()};$('#qnew').focus({preventScroll:true});return}
- const [es,a,no]=D.q[D.i],opts=D.o[D.i],done=D.pick!==null,[b,c]=es.split('___');
+  ${up?'<p class="hint">Bra jobbet! Prøv nivå 2, der du også ser den spanske setningen.</p>':''}
+  <div class="row" style="justify-content:center">${up?'<button class="pri" id="qup">Prøv nivå 2</button>':''}<button class="${up?'':'pri'}" id="qnew">Ny runde</button></div></div>`;
+  $('#qup')&&($('#qup').onclick=()=>setLevel(2));
+  $('#qnew').onclick=()=>{newRound();renderQ();renderQov()};($('#qup')||$('#qnew')).focus({preventScroll:true});return}
+ const [es,a,no,hl,note]=D.q[D.i],opts=D.o[D.i],done=D.pick!==null,[b,c]=es.split('___'),right=D.pick===a;
  const pct=Math.round(100*D.i/D.q.length);
- el.innerHTML=`<div class="meta"><span>Spørreord · ${D.i+1} av ${D.q.length}</span><span>${D.ok} riktige</span></div><div class="prog"><i style="width:${pct}%"></i></div>
- <div class="sent" lang="es"><span>${esc(b)}${done?`<span class="fill">${esc(cap(b,a))}</span>`:'<span class="gap"></span>'}${esc(c)}</span>${done&&canSpeak()?`<button class="spk" id="qsp" aria-label="Hør setningen">${SPK}</button>`:''}</div>
- <p class="hint">${done?`${D.pick===a?'<b style="color:var(--ok)">Riktig!</b> ':`<b style="color:var(--bad)">Ikke helt</b> – det er «${esc(a)}». `}${esc(no)}`:'Hvilket spørreord passer?'}</p>
- <div class="opts">${opts.map((o,k)=>`<button data-o="${esc(o)}" class="${done?(o===a?'right':o===D.pick?'wrong':''):''}" ${done?'disabled':''}>${esc(o)}<small>${done&&(o===a||o===D.pick)?esc((QW.find(q=>q[0]===qkey(o))||['',o==='cuando'?'når (ikke spørsmål)':''])[1]):done?'':k+1}</small></button>`).join('')}</div>
+ let h=`<div class="meta"><span>Nivå ${D.lv} · ${D.i+1} av ${D.q.length}</span><span>${D.ok} riktige</span></div><div class="prog"><i style="width:${pct}%"></i></div>`;
+ if(D.lv===1){
+  h+=`<div class="sent nos">${mark(no,hl)}</div>`;
+  h+=done?`<p class="sent es2" lang="es"><span>${esc(b)}<span class="fill">${esc(cap(b,a))}</span>${esc(c)}</span>${canSpeak()?`<button class="spk" id="qsp" aria-label="Hør setningen">${SPK}</button>`:''}</p>`
+   :`<p class="hint">Hvilket spansk ord betyr «${esc((hl||'').toLowerCase())}» her?</p>`;
+ }else{
+  h+=`<p class="nol">${mark(no,hl)}</p><div class="sent" lang="es"><span>${esc(b)}${done?`<span class="fill">${esc(cap(b,a))}</span>`:'<span class="gap"></span>'}${esc(c)}</span>${done&&canSpeak()?`<button class="spk" id="qsp" aria-label="Hør setningen">${SPK}</button>`:''}</div>`;
+  if(!done)h+=`<p class="hint">Hvilket spørreord passer?</p>`;
+ }
+ if(done)h+=`<p class="hint">${right?'<b style="color:var(--ok)">Riktig!</b>':`<b style="color:var(--bad)">Ikke helt</b> – det er «${esc(a)}».`}${note?' '+esc(note):''}</p>`;
+ h+=`<div class="opts">${opts.map((o,k)=>`<button data-o="${esc(o)}" class="${done?(o===a?'right':o===D.pick?'wrong':''):''}" ${done?'disabled':''}>${esc(o)}<small>${done&&(o===a||o===D.pick)?esc((QW.find(q=>q[0]===qkey(o))||['',o==='cuando'?'når (ikke spørsmål)':o==='cuántas'?'hvor mange (hunkjønn)':''])[1]):done?'':k+1}</small></button>`).join('')}</div>
  ${done?`<button class="pri" id="qnext" style="width:100%">${D.i+1<D.q.length?'Neste':'Se resultatet'}</button>`:''}`;
+ el.innerHTML=h;
  el.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>choose(x.dataset.o));
  if(done){$('#qsp')&&($('#qsp').onclick=()=>speak(filled(es,a)));$('#qnext').onclick=qnext;$('#qnext').focus({preventScroll:true});
   setTimeout(()=>$('#qnext')?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'}),50)}}
@@ -668,6 +720,8 @@ function choose(o){if(!D||D.pick!==null||D.i>=D.q.length)return;const [es,a]=D.q
  if(o===a){e.r++;D.ok++}else{e.f++;D.miss.push(D.i)}
  save();renderQ();renderQov();if(S.set.auto)speak(filled(es,a))}
 function qnext(){D.i++;D.pick=null;renderQ()}
+function setLevel(l){S.set.ql=l;save();D=null;qlevels();renderQ();$('#qcard').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})}
+function qlevels(){$('#qlev').querySelectorAll('button').forEach(b=>{const on=+b.dataset.l===qlev();b.className=on?'on':'';b.setAttribute('aria-pressed',on);b.onclick=()=>setLevel(+b.dataset.l)})}
 function renderQov(){$('#qov').innerHTML=QW.map(([w,no,tip,eg])=>{const e=S.qw.find(x=>x.w===w)||{r:0,f:0},n=e.r+e.f;
  return `<div class="qrow"><div><b lang="es">${esc(w)}</b><span class="no">${esc(no)}</span></div><div><p>${esc(tip)}</p><p class="eg" lang="es">${esc(eg)}</p></div>
  <div class="qacc">${n?`${e.r} av ${n} riktige<div class="bar"><i style="width:${100*e.r/n}%"></i><i class="f" style="width:${100*e.f/n}%"></i></div>`:'Ikke øvd ennå'}</div></div>`}).join('')}
@@ -700,7 +754,7 @@ $('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Er du si
 let view='ov';
 function route(){const v=(location.hash||'#ov').slice(1);view=['ov','ord','sp','fremgang','innstillinger'].includes(v)?v:'ov';
  for(const k of ['ov','ord','sp','fremgang','innstillinger']){$('#v-'+k).hidden=k!==view;$('#t-'+k).classList.toggle('on',k===view)}
- if(view==='ov')showCard();if(view==='ord'){fillCats();list()}if(view==='sp'){renderQ();renderQov()}if(view==='fremgang')prog();if(view==='innstillinger')renderSet()}
+ if(view==='ov')showCard();if(view==='ord'){fillCats();list()}if(view==='sp'){qlevels();renderQ();renderQov()}if(view==='fremgang')prog();if(view==='innstillinger')renderSet()}
 addEventListener('hashchange',route);
 
 function start(d){if(d&&d.draft)draft=d.draft;build();chips();route()}
