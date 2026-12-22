@@ -418,7 +418,8 @@ const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 
 let S,C;
 function fresh(){return {cards:[],custom:[],log:[],qw:[],set:{npd:10,dir:'type',auto:1,cats:[]},t:0}}
-function load(o){const f=fresh();S={...f,...o,set:{...f.set,...(o&&o.set||{})}};C=new Map(S.cards.map(c=>[c.w,c]))}
+function load(o){const f=fresh();S={...f,...o,set:{...f.set,...(o&&o.set||{})}};C=new Map(S.cards.map(c=>[c.w,c]));
+ if(S.extra&&S.extra.max==null)S.extra={d:S.extra.d,max:(S.log.find(l=>l.d===S.extra.d)||{}).nw||0}}
 try{load(JSON.parse(localStorage.getItem(KEY))||{})}catch(e){load({})}
 
 const words=()=>WORDS.concat(S.custom.map(w=>({...w,c:'Mine ord'})));
@@ -459,7 +460,7 @@ function buildPractice(kind='today'){const q=kind==='hard'?hardIds():todayIds();
  Q=q;prac=kind;sess={n:0,ok:0,total:Q.length};st='ask';res=null;draft=''}
 /* words not learned yet: the chosen categories first, then the rest, so you never run out of new words */
 function unseen(){const f=words().filter(w=>!C.has(w.id)),pick=w=>!S.set.cats.length||S.set.cats.includes(w.c);return f.filter(pick).concat(f.filter(w=>!pick(w)))}
-const newLimit=()=>S.set.npd+(S.extra&&S.extra.d===today()?S.extra.n:0);
+const newLimit=()=>S.extra&&S.extra.d===today()?Math.max(S.set.npd,S.extra.max||0):S.set.npd;
 function build(){prac=false;
  const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
  const due=S.cards.filter(c=>c.d<=t&&ids.has(c.w)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(c=>c.w);
@@ -503,7 +504,7 @@ function showCard(){const el=$('#card');stats();
   <div class="row" style="justify-content:center">${n?`<button class="pri" id="rep2">Repeter dagens ord (${n})</button>`:''}${hn?`<button id="hard2">Vanskelige ord (${hn})</button>`:''}${unseen().length?`<button class="${n?'':'pri'}" id="more">Lær 5 nye ord til</button>`:''}</div>${unseen().length?'':'<p class="hint">Du har vært gjennom alle ordene i appen! Legg til egne ord i Ordlisten for å lære flere.</p>'}</div>`;
   $('#rep2')&&($('#rep2').onclick=()=>{buildPractice('today');showCard()});
   $('#hard2')&&($('#hard2').onclick=()=>{buildPractice('hard');showCard()});
-  $('#more')&&($('#more').onclick=()=>{const x=S.extra&&S.extra.d===today()?S.extra.n:0;S.extra={d:today(),n:x+5};save();build();showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})});return}
+  $('#more')&&($('#more').onclick=()=>{S.extra={d:today(),max:((logFor(today())||{}).nw||0)+5};save();build();showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})});return}
  const w=W(Q[0]);if(!w){Q.shift();return showCard()}
  const c=C.get(w.id),isNew=!c,type=S.set.dir==='type';
  const pct=sess.total?Math.round(100*Math.min(sess.n,sess.total)/Math.max(sess.total,sess.n+Q.length)):0;
