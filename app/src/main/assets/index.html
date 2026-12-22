@@ -27,18 +27,15 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-s
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1000px;margin:0 auto}
 header{background:var(--red);color:#fff;padding-top:max(22px,calc(env(safe-area-inset-top,0px) + 8px))}
-.top{display:flex;align-items:flex-start;gap:16px}.top>div:first-child{flex:1}
+.top{display:flex;align-items:center;gap:16px}.top>div:first-child{flex:1}
 .gear{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;flex:none;margin-top:2px}
 .gear svg{width:26px;height:26px}.gear:hover,.gear.on{background:rgba(255,255,255,.18)}
 .gear:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.ms{display:none}
-@media(max-width:600px){.top .streak{display:none}.ms{display:inline}}
 .set{max-width:640px}.set .f{padding:16px 0;border-bottom:1px solid var(--line)}.set .f p{margin:6px 0 0;font-size:14px;color:var(--mut)}
 .set label{font-size:16px;color:var(--ink);font-weight:500;margin-bottom:8px}
 .ver{color:var(--mut);font-size:14px;margin-top:28px}
+.streakbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center}.streakbox b{font-size:52px;line-height:1;font-weight:800;color:var(--red);grid-row:span 2}.streakbox span{font-weight:700;font-size:18px}.streakbox p{grid-column:2}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
-.sub{margin:6px 0 0;opacity:.92}
-.streak{text-align:right}.streak b{display:block;font-size:44px;line-height:1;color:var(--yel);font-weight:800}
 nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:500;flex:none}
 nav a.on{background:var(--bg);color:var(--ink)}
@@ -133,8 +130,7 @@ td.es{font-weight:700}
 <header class="band">
  <div class="in">
   <div class="top">
-   <div><h1>Spansk ordforråd</h1><p class="sub"><span id="sub">Norsk → spansk med repetisjon</span><span class="ms"> · <span id="streak-m">0</span> dager på rad</span></p></div>
-   <div class="streak"><b id="streak">0</b>dager på rad</div>
+   <div><h1>Spansk ordforråd</h1></div>
    <a href="#innstillinger" class="gear" id="t-innstillinger" aria-label="Innstillinger" title="Innstillinger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
   </div>
   <nav><a href="#ov" id="t-ov">Øv</a><a href="#ord" id="t-ord">Ordliste</a><a href="#sp" id="t-sp">Spørreord</a><a href="#fremgang" id="t-fremgang">Fremgang</a></nav>
@@ -200,6 +196,7 @@ td.es{font-weight:700}
 <section id="v-innstillinger" hidden>
  <h2 class="qh" style="margin-top:0">Innstillinger</h2>
  <div class="set">
+  <div class="f streakbox"><b id="streak">0</b><span id="streak-l">dager på rad</span><p>Øver du minst ett kort hver dag, øker tallet. Hopper du over en dag, starter det på nytt.</p></div>
   <div class="f"><label for="npd">Nye ord per dag</label><select id="npd"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select>
    <p>Vil du lære flere en dag, trykker du «Lær 5 nye ord til» når du er ferdig. Det gjelder bare den dagen.</p></div>
   <div class="f"><label for="dir">Retning</label><select id="dir"><option value="type">Norsk → spansk (skriv ordet)</option><option value="flip">Spansk → norsk (snu kortet)</option></select>
@@ -486,8 +483,7 @@ function stats(){const t=today(),ws=words(),ids=new Set(ws.map(w=>w.id));
  const due=S.cards.filter(c=>c.d<=t&&ids.has(c.w)).length;
  const l=logFor(t)||{n:0,nw:0};
  $('#s-due').textContent=due;$('#s-new').textContent=Math.min(unseen().length,Math.max(0,newLimit()-l.nw));$('#s-today').textContent=l.n;
- $('#streak').textContent=$('#streak-m').textContent=streak();
- $('#sub').textContent=due?`${due} ord å repetere i dag`:'Norsk → spansk med repetisjon';
+ $('#streak').textContent=streak();
  const n=todayIds().length,rb=$('#rep');rb.hidden=!n||!!prac;rb.textContent=`Repeter dagens ord (${n})`;
  const hn=hardIds().length,hb=$('#hard');hb.hidden=!hn||!!prac;hb.textContent=`Øv på vanskelige ord (${hn})`}
 function streak(){let n=0,i=0;const has=d=>(logFor(d)||{}).n>0;if(!has(addDays(0)))i=-1;while(has(addDays(i))){n++;i--}return n}
@@ -570,10 +566,11 @@ function list(){const q=norm($('#q').value),f=$('#fc').value;
  $('#count').textContent=`${ws.length} ord`;
  $('#list tbody').innerHTML=ws.map(w=>{const [s,k]=status(w.id);return `<tr><td class="es" lang="es">${esc(w.es)}</td><td>${esc(w.no)}</td><td>${esc(w.c)}</td><td><span class="tag ${k}">${esc(s)}</span></td><td>${w.c==='Mine ord'?`<button data-del="${esc(w.id)}" aria-label="Slett ${esc(w.es)}">Slett</button>`:''}</td></tr>`}).join('');
  $('#list').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const id=b.dataset.del;S.custom=S.custom.filter(w=>w.id!==id);S.cards=S.cards.filter(c=>c.w!==id);C.delete(id);Q=Q.filter(x=>x!==id);save();list();chips()})}
-function fillCats(){$('#fc').innerHTML='<option value="">Alle kategorier</option>'+CATS.concat(S.custom.length?['Mine ord']:[]).map(c=>`<option>${esc(c)}</option>`).join('')}
+function fillCats(){const fc=$('#fc');fc.innerHTML='<option value="">Alle kategorier</option>'+CATS.concat(S.custom.length?['Mine ord']:[]).map(c=>`<option>${esc(c)}</option>`).join('');
+ fc.value=S.set.lc||'';if(fc.value!==(S.set.lc||''))fc.value=''}
 $('#rep').onclick=()=>{buildPractice('today');showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})};
 $('#hard').onclick=()=>{buildPractice('hard');showCard();$('#card').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})};
-$('#q').oninput=list;$('#fc').onchange=list;
+$('#q').oninput=list;$('#fc').onchange=()=>{S.set.lc=$('#fc').value;save();list()};
 $('#addf').onsubmit=e=>{e.preventDefault();const g=i=>$(i).value.trim();const es=g('#a-es'),no=g('#a-no');if(!es||!no)return;
  if(words().some(w=>norm(w.es)===norm(es))){$('#addmsg').textContent=`«${es}» finnes allerede.`;return}
  const w={id:'c'+Date.now(),es,no,xe:g('#a-xe'),xn:g('#a-xn')};S.custom.push(w);save();
@@ -690,7 +687,7 @@ function prog(){const ws=words(),ids=new Set(ws.map(w=>w.id)),cs=S.cards.filter(
   return `<div class="cat"><span>${esc(c)}</span><div class="bar"><i class="m" style="width:${100*m/n}%"></i><i style="width:${100*(l-m)/n}%"></i></div><span>${l}/${n}</span></div>`}).join('');
 }
 function renderSet(){$('#npd').value=String(S.set.npd);if(!$('#npd').value){$('#npd').insertAdjacentHTML('beforeend',`<option>${S.set.npd}</option>`);$('#npd').value=String(S.set.npd)}
- $('#auto').value=S.set.auto?'1':'0';$('#dir').value=S.set.dir;
+ $('#auto').value=S.set.auto?'1':'0';$('#dir').value=S.set.dir;const k=streak();$('#streak').textContent=k;$('#streak-l').textContent=k===1?'dag på rad':'dager på rad';
  const v=$('#ver');if(v.textContent.startsWith('__'))v.textContent='utvikling'}
 $('#npd').onchange=()=>{S.set.npd=+$('#npd').value;save();build();stats()};
 $('#auto').onchange=()=>{S.set.auto=$('#auto').value==='1'?1:0;save()};
