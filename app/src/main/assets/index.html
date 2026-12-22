@@ -2,7 +2,15 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c60b1e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spansk">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Spansk ordforråd</title>
 <meta name="claude:search" content="En flashcard-app for å lære spansk ordforråd fra norsk. Du ser et norsk ord, skriver det på spansk og får det rettet, med uttale og eksempelsetning, og ordene kommer tilbake med økende mellomrom (spaced repetition). Rød og gul design med stort kort, ordliste der du kan legge til egne ord, og en fremgangsside med streak og læringsstatistikk. Ligner Anki eller Duolingo-øving.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,9 +24,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1000px;margin:0 auto}
-header{background:var(--red);color:#fff;padding-top:22px}
+header{background:var(--red);color:#fff;padding-top:max(22px,calc(env(safe-area-inset-top,0px) + 8px))}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800}
 .sub{margin:6px 0 0;opacity:.92}
@@ -27,7 +35,7 @@ nav{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
 nav a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:500;flex:none}
 nav a.on{background:var(--bg);color:var(--ink)}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-main{padding-top:28px;padding-bottom:48px}
+main{padding-top:28px;padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 section[hidden]{display:none}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px}
 button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
@@ -423,7 +431,7 @@ const ivl=n=>n===0?'nå':n===1?'1 dag':n<30?n+' dager':n<365?Math.round(n/30)+' 
 /* tts */
 let tts=null;
 async function speak(t){if(!t)return;try{if(window.AndroidTTS){window.AndroidTTS.speak(t);return}if(tts){await tts.speak(t,{language:'es'});return}}catch(e){}
- try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ try{const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';const v=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));u.voice=v.find(v=>/es[-_]ES/i.test(v.lang))||v[0]||null;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const canSpeak=()=>!!window.AndroidTTS||!!tts||'speechSynthesis' in window;
 
 /* session */
@@ -682,6 +690,9 @@ function start(d){if(d&&d.draft)draft=d.draft;build();chips();route()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({draft}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
+
+/* offline support when served as a web app (GitHub Pages); not in the Android app or on claude.ai */
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* connect to Claude storage + voice */
 (async()=>{
