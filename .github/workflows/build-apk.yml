@@ -13,6 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sett versjonsnummer
+        run: |
+          N=$(git rev-list --count HEAD)
+          echo "APP_BUILD=$N" >> "$GITHUB_ENV"
+          echo "APP_VERSION=1.$N" >> "$GITHUB_ENV"
+          sed -i "s/__APP_VERSION__/1.$N/" app/src/main/assets/index.html
 
       - uses: actions/setup-java@v4
         with:
@@ -47,6 +56,6 @@ jobs:
       - name: Lag release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: Spansk 1.${{ github.run_number }}
+          tag_name: v${{ env.APP_VERSION }}
+          name: Spansk ${{ env.APP_VERSION }}
           files: spansk-app.apk
